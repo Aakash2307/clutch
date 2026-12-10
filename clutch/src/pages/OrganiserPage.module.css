@@ -60,5 +60,5 @@
 
 .panel [role='alert'] {
   margin: 1rem 0 0;
-  color: #ffb4ae;
+  color: var(--color-danger-text);
 }

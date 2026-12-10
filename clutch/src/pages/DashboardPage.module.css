@@ -167,7 +167,7 @@
 }
 
 .error {
-  color: #ffb4ae;
+  color: var(--color-danger-text);
 }
 
 .captainTeams {

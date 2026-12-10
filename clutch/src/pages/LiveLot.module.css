@@ -45,7 +45,7 @@
   text-align: center;
 }
 
-.clock[data-final='true'] { color: #ffb4ae; }
+.clock[data-final='true'] { color: var(--color-danger-text); }
 .clock span { font-size: 0.8rem; }
 .clock strong { font-size: 1.75rem; font-variant-numeric: tabular-nums; line-height: 1.15; }
 .bid { margin: 1rem 0 0.65rem; font-weight: 650; }

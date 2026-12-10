@@ -138,7 +138,7 @@
 }
 
 .teamIdentity .captainJoined {
-  color: #9be3b1;
+  color: var(--color-success);
   font-weight: 600;
 }
 
@@ -204,7 +204,7 @@
 }
 
 .teamError {
-  color: #ffb4ae;
+  color: var(--color-danger-text);
 }
 
 .settingFields {
@@ -240,7 +240,7 @@
 
 .readinessError {
   flex-basis: 100%;
-  color: #ffb4ae;
+  color: var(--color-danger-text);
 }
 
 .liveOverview {
