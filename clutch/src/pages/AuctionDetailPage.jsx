@@ -8,7 +8,7 @@ import AuctionReadiness from './AuctionReadiness.jsx'
 import StartAuctionButton from './StartAuctionButton.jsx'
 import OrganiserLiveAuction from './OrganiserLiveAuction.jsx'
 import ShareInvite from './ShareInvite.jsx'
-import publicView from './PublicAuctionPage.module.css'
+import AppBar from '../components/AppBar.jsx'
 import styles from './AuctionDetailPage.module.css'
 
 const sections = ['Overview', 'Teams', 'Players']
@@ -64,12 +64,9 @@ export default function AuctionDetailPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.topBar}>
-        <div className={styles.container}>
-          <Link className={styles.wordmark} to="/dashboard">CLUTCH</Link>
-          <Link to="/dashboard">Dashboard</Link>
-        </div>
-      </header>
+      <AppBar home="/dashboard" label="Organiser">
+        <Link to="/dashboard"><span aria-hidden="true">←</span> All auctions</Link>
+      </AppBar>
 
       <main className={`${styles.container} ${styles.content}`}>
         {!current && <p role="status">Loading auction…</p>}
@@ -88,7 +85,7 @@ export default function AuctionDetailPage() {
                 </p>
               </div>
               <div className={styles.teamActions}>
-                <span className={styles.status}>{auction.status}</span>
+                <span className={styles.status} data-status={auction.status}>{auction.status}</span>
                 {section === 'Overview' && auction.status === 'draft' && !editing && (
                   <Link className={styles.secondaryButton} to="?edit=settings" onClick={() => setSavedId(null)}>Edit settings</Link>
                 )}
@@ -145,7 +142,7 @@ export default function AuctionDetailPage() {
                 {['live', 'paused', 'completed', 'dissolved'].includes(auction.status) && (
                   <OrganiserLiveAuction key={id} id={id} status={auction.status} formatMoney={rupees.format} onStatus={updateAuctionStatus} />
                 )}
-                <section className={`${styles.card} ${publicView.shareCard}`} aria-labelledby="public-view-heading">
+                <section className={`${styles.card} ${styles.shareCard}`} aria-labelledby="public-view-heading">
                   <h2 id="public-view-heading">Spectator view</h2>
                   <ShareInvite
                     key={id}

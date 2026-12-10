@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { playerRoles } from '../lib/playerRoles.js'
 import { supabase } from '../lib/supabase.js'
 import { uploadAuctionPhoto } from '../lib/auctionPhotos.js'
 import { AuctionPhotoField } from '../components/AuctionPhoto.jsx'
+import AppBar from '../components/AppBar.jsx'
 import styles from './AuctionDetailPage.module.css'
 
 function newRegistrationId() {
@@ -110,10 +111,8 @@ export default function PlayerRegistrationPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.topBar}>
-        <div className={styles.container}><Link className={styles.wordmark} to="/">CLUTCH</Link></div>
-      </header>
-      <main className={`${styles.container} ${styles.content}`}>
+      <AppBar label="Player registration" />
+      <main className={`${styles.container} ${styles.content} ${styles.narrow}`}>
         <header className={styles.auctionHeader}>
           <div><h1>Player registration</h1>{current?.name && <p>{current.name}</p>}</div>
         </header>

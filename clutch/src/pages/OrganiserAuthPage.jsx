@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
+import AppBar from '../components/AppBar.jsx'
 import styles from './OrganiserPage.module.css'
 
 export default function OrganiserAuthPage({ loading, invitePath, captainDashboard, signUp = false }) {
@@ -44,8 +45,10 @@ export default function OrganiserAuthPage({ loading, invitePath, captainDashboar
   }
 
   return (
+    <div className={styles.screen}>
+    <AppBar />
     <main className={styles.panel}>
-      <Link to={invitePath ?? '/'}>{invitePath ? 'Back to invitation' : 'Back to home'}</Link>
+      <Link className={styles.back} to={invitePath ?? '/'}>{invitePath ? 'Back to invitation' : 'Back to home'}</Link>
       <h1>{signUp ? signupLabel : isCaptain ? 'Captain login' : 'Organiser login'}</h1>
       {loading && <p role="status">Checking your session…</p>}
       {!loading && (
@@ -76,6 +79,7 @@ export default function OrganiserAuthPage({ loading, invitePath, captainDashboar
         <p className={styles.accountLink}><Link to="/verify-email" state={authState}>Confirm your email with a code</Link></p>
       )}
     </main>
+    </div>
   )
 }
 

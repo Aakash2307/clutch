@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
+import AppBar from '../components/AppBar.jsx'
 import styles from './DashboardPage.module.css'
 
 const createdDate = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium' })
@@ -49,27 +50,38 @@ export default function DashboardPage({ email }) {
 
   return (
     <div className={styles.page}>
-      <header className={styles.topBar}>
-        <div className={`${styles.container} ${styles.topBarContent}`}>
-          <Link className={styles.wordmark} to="/dashboard">CLUTCH</Link>
-          <div className={styles.account}>
-            <span>{email}</span>
-            <button type="button" onClick={handleSignOut} disabled={signingOut}>
-              {signingOut ? 'Signing out…' : 'Sign out'}
-            </button>
-          </div>
-        </div>
-      </header>
+      <AppBar home="/dashboard" label="Organiser">
+        <span>{email}</span>
+        <button type="button" onClick={handleSignOut} disabled={signingOut}>
+          {signingOut ? 'Signing out…' : 'Sign out'}
+        </button>
+      </AppBar>
 
       <main className={`${styles.container} ${styles.content}`}>
         {error && <p className={styles.error} role="alert">{error}</p>}
         <header className={styles.pageHeader}>
-          <h1>Organiser dashboard</h1>
-          <Link className={styles.action} to="/auctions/new">Create auction <span aria-hidden="true">+</span></Link>
+          <div>
+            <p className={styles.kicker}>Organiser</p>
+            <h1>Your auctions</h1>
+          </div>
+          <Link className={styles.action} to="/auctions/new"><span aria-hidden="true">+</span> New auction</Link>
         </header>
 
+        {auctionResult?.data?.length > 0 && (
+          <dl className={styles.summary}>
+            {[
+              ['Total', auctionResult.data.length],
+              ['Live', auctionResult.data.filter(auction => ['live', 'paused'].includes(auction.status)).length],
+              ['Drafts', auctionResult.data.filter(auction => auction.status === 'draft').length],
+              ['Completed', auctionResult.data.filter(auction => auction.status === 'completed').length],
+            ].map(([label, value]) => (
+              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+            ))}
+          </dl>
+        )}
+
         <section className={styles.auctions} aria-labelledby="auctions-heading">
-          <h2 id="auctions-heading">Your auctions</h2>
+          <h2 id="auctions-heading">All auctions</h2>
           {!auctionResult && <p className={styles.listMessage} role="status">Loading auctions…</p>}
           {auctionResult?.error && (
             <div className={styles.listMessage}>
@@ -81,12 +93,15 @@ export default function DashboardPage({ email }) {
             </div>
           )}
           {auctionResult?.data?.length === 0 && (
-            <div className={styles.listMessage}><p>No auctions yet.</p></div>
+            <div className={styles.listMessage}>
+              <p>No auctions yet. Create one to set the purse, teams and players.</p>
+              <Link className={styles.action} to="/auctions/new"><span aria-hidden="true">+</span> Create your first auction</Link>
+            </div>
           )}
           {auctionResult?.data?.length > 0 && (
             <ul className={styles.auctionList}>
-              {auctionResult.data.map(auction => (
-                <li key={auction.id}>
+              {auctionResult.data.map((auction, index) => (
+                <li key={auction.id} style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}>
                   <Link className={styles.auctionRow} to={`/auctions/${auction.id}`} aria-label={auction.name}>
                     <div className={styles.auctionIdentity}>
                       <strong>{auction.name}</strong>

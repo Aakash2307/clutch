@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
+import { photoBucket } from '../lib/auctionPhotos.js'
 import LiveLot from './LiveLot.jsx'
 import styles from './AuctionDetailPage.module.css'
 import controls from './OrganiserLiveAuction.module.css'
@@ -12,6 +13,7 @@ export default function OrganiserLiveAuction({ id, status, formatMoney, onStatus
   const [pending, setPending] = useState(false)
   const [actionError, setActionError] = useState('')
   const [actionMessage, setActionMessage] = useState('')
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
     if (pending) return
@@ -68,6 +70,32 @@ export default function OrganiserLiveAuction({ id, status, formatMoney, onStatus
     }
   }
 
+  async function deleteAuction() {
+    if (pending || !window.confirm('Permanently delete this completed auction, including its teams, players, bids, results, and uploaded photos?')) return
+    setPending(true)
+    setDeleting(true)
+    setActionError('')
+    setActionMessage('')
+    try {
+      const { data: paths, error: prepareError } = await supabase.rpc('prepare_completed_auction_deletion', { auction_id: id })
+      if (prepareError) throw new Error(prepareError.message)
+
+      for (let offset = 0; offset < paths.length; offset += 100) {
+        const { error } = await supabase.storage.from(photoBucket).remove(paths.slice(offset, offset + 100))
+        if (error) throw new Error(error.message)
+      }
+
+      const { error } = await supabase.rpc('delete_completed_auction', { auction_id: id })
+      if (error) throw new Error(error.message)
+      navigate('/dashboard', { replace: true })
+    } catch (error) {
+      setActionError(error.message || 'Could not delete the auction. Try again.')
+    } finally {
+      setPending(false)
+      setDeleting(false)
+    }
+  }
+
   const live = status === 'live'
   const paused = status === 'paused'
   const completed = status === 'completed'
@@ -98,7 +126,11 @@ export default function OrganiserLiveAuction({ id, status, formatMoney, onStatus
       {completed && (
         <div className={controls.bar}>
           <h2>Final results</h2>
-          <Link className={styles.teamPrimary} to={`/auctions/${id}/results`}>View final results</Link>
+          <div className={styles.teamActions}>
+            <Link className={styles.teamPrimary} to={`/auctions/${id}/results`}>View final results</Link>
+            <button type="button" className={`${styles.secondaryButton} ${controls.dissolve}`} disabled={pending}
+              onClick={deleteAuction}>{deleting ? 'Deleting auction…' : 'Delete auction'}</button>
+          </div>
         </div>
       )}
       {completed && (

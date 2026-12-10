@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import styles from './DashboardPage.module.css'
 import LiveLot from './LiveLot.jsx'
+import controls from './CustomBid.module.css'
 
 export default function CaptainBidding({ team, formatMoney, refresh }) {
   const [ready, setReady] = useState(false)
@@ -47,27 +48,49 @@ export default function CaptainBidding({ team, formatMoney, refresh }) {
     }
   }
 
+  function placeBid(amount, form) {
+    if (!Number.isInteger(amount) || amount < team.next_bid || amount > team.purse_remaining) {
+      setError(`Enter a whole-rupee bid between ${formatMoney(team.next_bid)} and ${formatMoney(team.purse_remaining)}.`)
+      return
+    }
+    send('place_current_player_bid', { auction_id: team.auction_id, player_id: player.id, amount }, () => {
+      form?.reset()
+      setConfirmation('Bid placed.')
+    })
+  }
+
   if (!live && !completed && !dissolved && team.auction_status !== 'paused') return null
 
   return (
     <section className={styles.biddingPanel} aria-label="Live bidding">
-      <h3>Live bidding</h3>
       <LiveLot snapshot={team} formatMoney={formatMoney}>
       {!live ? (team.auction_status === 'paused' && <p>Bidding is paused by the organiser.</p>) : player ? (
         <>
-          {team.team_is_leading ? <p>Your team has the highest bid.</p> : (
-            <button type="button" disabled={busy || team.next_bid > team.purse_remaining} onClick={() => send(
-              'place_current_player_bid',
-              { auction_id: team.auction_id, player_id: player.id, amount: team.next_bid },
-              () => setConfirmation('Bid placed.'),
-            )}>{busy ? 'Placing bid…' : `Bid ${formatMoney(team.next_bid)}`}</button>
-          )}
-          {!team.team_is_leading && team.next_bid > team.purse_remaining && <p>This bid is above your remaining purse.</p>}
+          {team.team_is_leading ? <p className={styles.leading}>Your team has the highest bid.</p> :
+            team.next_bid > team.purse_remaining ? <p>The minimum bid is above your remaining purse.</p> : (
+              <div className={controls.actions}>
+                <button className={styles.bidButton} type="button" disabled={busy} onClick={() => placeBid(team.next_bid)}>
+                  {busy ? 'Placing bid…' : `Bid ${formatMoney(team.next_bid)}`}
+                </button>
+                <form key={player.id} className={controls.form} onSubmit={event => {
+                  event.preventDefault()
+                  const form = event.currentTarget
+                  placeBid(Number(new FormData(form).get('amount')), form)
+                }}>
+                  <label>
+                    Custom bid amount (₹)
+                    <input name="amount" type="number" inputMode="numeric" min={team.next_bid}
+                      max={team.purse_remaining} step="1" placeholder={String(team.next_bid)} required disabled={busy} />
+                  </label>
+                  <button type="submit" disabled={busy}>Place custom bid</button>
+                </form>
+              </div>
+            )}
         </>
       ) : (
         <>
           <p>Waiting for at least two captains to be ready. {team.ready_count} ready.</p>
-          <button type="button" disabled={busy} onClick={() => send(
+          <button type="button" className={styles.bidButton} disabled={busy} onClick={() => send(
             'set_captain_ready', { auction_id: team.auction_id }, () => setReady(true),
           )}>{busy ? 'Checking in…' : ready ? 'Refresh my readiness' : 'Ready to bid'}</button>
         </>

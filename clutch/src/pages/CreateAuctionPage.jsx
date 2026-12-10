@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
+import AppBar from '../components/AppBar.jsx'
 import styles from './CreateAuctionPage.module.css'
 
 const maxInteger = 2_147_483_647
@@ -152,12 +153,9 @@ export default function CreateAuctionPage() {
 
   return (
     <div className={styles.page}>
-      <header className={styles.topBar}>
-        <div className={styles.topBarContent}>
-          <Link className={styles.wordmark} to="/dashboard">CLUTCH</Link>
-          <Link className={styles.back} to="/dashboard"><span aria-hidden="true">←</span> Dashboard</Link>
-        </div>
-      </header>
+      <AppBar home="/dashboard" label="Organiser">
+        <Link to="/dashboard"><span aria-hidden="true">←</span> All auctions</Link>
+      </AppBar>
 
       <main className={styles.content}>
         <header className={styles.pageHeader}>

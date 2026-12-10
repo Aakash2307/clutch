@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import { uploadAuctionPhoto } from '../lib/auctionPhotos.js'
 import { AuctionPhotoField } from '../components/AuctionPhoto.jsx'
+import AppBar from '../components/AppBar.jsx'
 import styles from './AuctionDetailPage.module.css'
 
 function AcceptInvitation({ token, email, teamName }) {
@@ -107,12 +108,8 @@ export default function CaptainJoinPage({ session, loading }) {
 
   return (
     <div className={styles.page}>
-      <header className={styles.topBar}>
-        <div className={styles.container}>
-          <Link className={styles.wordmark} to="/">CLUTCH</Link>
-        </div>
-      </header>
-      <main className={`${styles.container} ${styles.content}`}>
+      <AppBar label="Captain invite" />
+      <main className={`${styles.container} ${styles.content} ${styles.narrow}`}>
         <header className={styles.auctionHeader}>
           <div>
             <h1>{invitation ? `Join ${invitation.team_name}` : 'Captain invitation'}</h1>

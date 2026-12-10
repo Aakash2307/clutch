@@ -21,8 +21,9 @@ npm run lint
 npm run build
 ```
 
-## Project status
+## Project guides
 
-The landing page, [organiser sign-up](feature-notes/organiser-sign-up.md), login, and signed-in dashboard shell are implemented. Auction setup, captain invitations, live bidding, and public viewing are planned.
+- [User Guide](../CLUTCH_USER_GUIDE.md) covers organisers, captains, players, spectators, and a practice auction.
+- [Architecture and Operations](../CLUTCH_ARCHITECTURE.md) covers Supabase setup, role permissions, migrations, and deployment.
 
 Add a Markdown note in [feature-notes/](feature-notes/) for each new feature. Describe its behavior, setup, and how to verify it.

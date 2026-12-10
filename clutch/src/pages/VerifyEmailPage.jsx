@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
+import AppBar from '../components/AppBar.jsx'
 import styles from './OrganiserPage.module.css'
 
 export default function VerifyEmailPage({ loading, invitePath, captainDashboard }) {
@@ -45,8 +46,10 @@ export default function VerifyEmailPage({ loading, invitePath, captainDashboard 
   }
 
   return (
+    <div className={styles.screen}>
+    <AppBar />
     <main className={styles.panel}>
-      <Link to="/login" state={{ invitePath, captainDashboard }}>Back to login</Link>
+      <Link className={styles.back} to="/login" state={{ invitePath, captainDashboard }}>Back to login</Link>
       <h1>Confirm your email</h1>
       {codeRequested && <p role="status">Check your email for the latest confirmation code.</p>}
       {!supabase && <p role="status">Email verification is unavailable until Supabase is configured.</p>}
@@ -64,10 +67,11 @@ export default function VerifyEmailPage({ loading, invitePath, captainDashboard 
             <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]+" required />
           </label>
           <button type="submit">Verify code</button>
-          <button type="submit" value="resend" formNoValidate disabled={!email.trim()}>Send a new code</button>
+          <button type="submit" className={styles.secondary} value="resend" formNoValidate disabled={!email.trim()}>Send a new code</button>
         </fieldset>
         {error && <p role="alert">{error}</p>}
       </form>
     </main>
+    </div>
   )
 }

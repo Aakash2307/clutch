@@ -3,85 +3,73 @@
 }
 
 .container {
-  width: min(100%, 76rem);
+  width: min(100%, var(--max-width));
   margin-inline: auto;
   padding-inline: clamp(1rem, 4vw, 3rem);
 }
 
-.topBar {
-  background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
-}
-
-.topBarContent,
-.pageHeader,
-.account {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
-}
-
-.topBarContent {
-  min-height: 4.25rem;
-  padding-block: 0.75rem;
-}
-
-.wordmark {
-  font-weight: 800;
-  letter-spacing: 0.12em;
-}
-
-.account {
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-  overflow-wrap: anywhere;
-}
-
-.page button,
-.action {
-  padding: 0.55rem 0.9rem;
-  border: 1px solid var(--color-border);
+.page button {
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--color-border-strong);
   border-radius: var(--radius);
   background: transparent;
   color: var(--color-text);
-  font: inherit;
-  font-weight: 650;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .page button:hover:not(:disabled) {
-  border-color: var(--color-text-muted);
+  border-color: var(--color-text);
 }
 
 .page button:disabled {
-  opacity: 0.65;
+  opacity: 0.5;
   cursor: default;
 }
 
 .content {
-  padding-block: clamp(2rem, 6vw, 4.5rem);
+  padding-block: clamp(1.75rem, 5vw, 3rem) 4rem;
 }
 
+/* Header */
+
 .pageHeader {
-  margin-bottom: clamp(1.5rem, 5vw, 3rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.kicker {
+  margin: 0 0 0.3rem;
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
 }
 
 .pageHeader h1 {
   margin: 0;
-  font-size: clamp(2rem, 4.7vw, 3.5rem);
-  letter-spacing: -0.035em;
+  font-size: clamp(2.6rem, 6.5vw, 4.5rem);
+  line-height: 0.9;
 }
 
 .action {
   display: inline-flex;
-  gap: 0.65rem;
+  gap: 0.5rem;
   align-items: center;
-  padding: 0.75rem 1.1rem;
+  padding: 0.75rem 1.3rem;
   background: var(--color-accent);
   color: var(--color-on-accent);
-  border-color: transparent;
+  border-radius: var(--radius);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
 .action:hover {
@@ -89,86 +77,209 @@
   color: var(--color-on-accent);
 }
 
+/* Summary strip */
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0 0 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.summary > div {
+  padding: 0.9rem 1.25rem;
+}
+
+.summary > div + div {
+  border-left: 1px solid var(--color-border);
+}
+
+.summary dt {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.summary dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.summary > div:nth-child(2) dd {
+  color: var(--color-accent);
+}
+
+/* Auction list */
+
 .auctions {
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
 }
 
-.auctions h2,
+.auctions > h2,
 .listMessage {
   margin: 0;
-  padding: 1.25rem clamp(1rem, 3vw, 2rem);
+  padding: 1rem clamp(1rem, 3vw, 1.5rem);
 }
 
-.auctions h2 {
-  font-size: 1.2rem;
+.auctions > h2 {
+  font-size: 1.25rem;
+  letter-spacing: 0.08em;
 }
 
 .listMessage {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
   min-height: 8rem;
   border-top: 1px solid var(--color-border);
   color: var(--color-text-muted);
 }
 
+.listMessage p {
+  margin: 0;
+}
+
 .auctionList {
-  list-style: none;
   margin: 0;
   padding: 0;
+  list-style: none;
+}
+
+.auctionList > li {
+  animation: rise 400ms var(--ease-out) both;
 }
 
 .auctionRow {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 8rem 9rem auto;
   align-items: center;
   gap: 0.75rem 1.25rem;
-  padding: 1.1rem clamp(1rem, 3vw, 2rem);
+  padding: 1rem clamp(1rem, 3vw, 1.5rem);
   border-top: 1px solid var(--color-border);
   color: var(--color-text);
+  transition: background-color 150ms;
+}
+
+.auctionRow::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--color-accent);
+  transform: scaleY(0);
+  transition: transform 200ms var(--ease-out);
 }
 
 .auctionRow:hover,
 .auctionRow:focus-visible {
-  background: var(--color-bg);
+  background: var(--color-surface-raised);
   color: var(--color-text);
+}
+
+.auctionRow:hover::before,
+.auctionRow:focus-visible::before {
+  transform: scaleY(1);
 }
 
 .auctionIdentity {
   display: grid;
-  gap: 0.15rem;
+  gap: 0.1rem;
   overflow-wrap: anywhere;
+}
+
+.auctionIdentity strong {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
 }
 
 .auctionIdentity span,
 .auctionRow time {
   color: var(--color-text-muted);
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
-.auctionIdentity span,
-.status {
+.auctionIdentity span {
   text-transform: capitalize;
 }
 
 .status {
   justify-self: start;
-  border: 1px solid var(--color-border);
-  border-radius: 2rem;
-  padding: 0.15rem 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  color: var(--color-text-muted);
+  font-family: var(--font-display);
   font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .status[data-status='draft'] {
-  color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.status[data-status='ready'],
+.status[data-status='completed'] {
+  color: var(--color-success);
+  border-color: rgb(var(--color-success-rgb) / 0.5);
+}
+
+.status[data-status='live'] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.status[data-status='live']::before {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: currentColor;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+.status[data-status='paused'] {
+  color: var(--color-warning-text);
+}
+
+.status[data-status='dissolved'] {
+  color: var(--color-danger-text);
 }
 
 .arrow {
+  color: var(--color-text-muted);
+  font-size: 1.2rem;
+  transition: transform 200ms var(--ease-out), color 200ms;
+}
+
+.auctionRow:hover .arrow {
   color: var(--color-accent);
+  transform: translateX(4px);
 }
 
 .error {
   color: var(--color-danger-text);
 }
+
+/* Captain */
 
 .captainTeams {
   display: grid;
@@ -176,69 +287,150 @@
 }
 
 .captainCard {
-  padding: clamp(1rem, 4vw, 2rem);
+  padding: clamp(1.1rem, 4vw, 1.75rem);
   overflow-wrap: anywhere;
+  animation: rise 450ms var(--ease-out) both;
 }
 
 .captainCard h2 {
-  padding: 0;
-  font-size: clamp(1.4rem, 3vw, 2rem);
-  margin-bottom: 0.4rem;
+  margin-bottom: 0.3rem;
+  font-size: clamp(2rem, 4.5vw, 3rem);
+  font-style: italic;
+  font-weight: 800;
 }
 
 .captainCard p:last-child {
   margin-bottom: 0;
 }
 
-.captainTeamHeader,
-.squadRow {
+.captainTeamHeader {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 2px solid var(--color-text);
 }
 
-.captainTeamHeader {
-  margin-bottom: 1.5rem;
-  align-items: start;
-}
-
-.captainTeamHeader p,
-.captainPurse dt,
-.squadRow span {
+.captainTeamHeader p {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
   color: var(--color-text-muted);
 }
 
 .captainPurse {
   margin: 0;
+  text-align: right;
+}
+
+.captainPurse dt {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .captainPurse dd {
   margin: 0;
-  font-size: clamp(1.4rem, 3vw, 2rem);
-  font-weight: 750;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  line-height: 1;
+  animation: flash 1.2s ease-out;
 }
 
-.squadRow {
-  padding-block: 0.75rem;
-  border-top: 1px solid var(--color-border);
-}
-
-.squadRow span {
-  text-transform: capitalize;
+@keyframes flash {
+  from { color: var(--color-accent); }
+  to { color: var(--color-text); }
 }
 
 .biddingPanel {
   margin-bottom: 1.5rem;
-  padding: 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-bg);
 }
 
+.page .bidButton {
+  padding: 0.9rem 2rem;
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.page .bidButton:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.leading {
+  padding: 0.5rem 0.9rem;
+  border-left: 3px solid var(--color-success);
+  background: rgb(var(--color-success-rgb) / 0.1);
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.squadHeading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.3rem;
+  letter-spacing: 0.08em;
+}
+
+.squadHeading span {
+  padding: 0 0.45rem;
+  background: var(--color-surface-raised);
+  border-radius: 2px;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+}
+
+.squadRow {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding-block: 0.7rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.squadRow span {
+  color: var(--color-text-muted);
+}
 
 @media (max-width: 43rem) {
   .auctionRow {
     grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .auctionRow time,
+  .arrow {
+    display: none;
+  }
+
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .summary > div:nth-child(3) {
+    border-left: 0;
+  }
+
+  .summary > div:nth-child(n + 3) {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .captainPurse {
+    text-align: left;
   }
 }

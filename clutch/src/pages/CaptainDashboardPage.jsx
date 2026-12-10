@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
+import AppBar from '../components/AppBar.jsx'
 import styles from './DashboardPage.module.css'
 import CaptainBidding from './CaptainBidding.jsx'
+import { playerRoles } from '../lib/playerRoles.js'
 
 const rupees = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -68,20 +70,20 @@ export default function CaptainDashboardPage({ email }) {
 
   return (
     <div className={styles.page}>
-      <header className={styles.topBar}>
-        <div className={`${styles.container} ${styles.topBarContent}`}>
-          <Link className={styles.wordmark} to="/">CLUTCH</Link>
-          <div className={styles.account}>
-            <span>{email}</span>
-            <button type="button" onClick={signOut} disabled={signingOut}>
-              {signingOut ? 'Signing out…' : 'Sign out'}
-            </button>
-          </div>
-        </div>
-      </header>
+      <AppBar home="/captain" label="Captain">
+        <span>{email}</span>
+        <button type="button" onClick={signOut} disabled={signingOut}>
+          {signingOut ? 'Signing out…' : 'Sign out'}
+        </button>
+      </AppBar>
       <main className={`${styles.container} ${styles.content}`}>
         {signOutError && <p className={styles.error} role="alert">{signOutError}</p>}
-        <header className={styles.pageHeader}><h1>Captain dashboard</h1></header>
+        <header className={styles.pageHeader}>
+          <div>
+            <p className={styles.kicker}>Captain</p>
+            <h1>Your teams</h1>
+          </div>
+        </header>
         {!result && <p role="status">Loading your teams…</p>}
         {result?.error && (
           <section className={`${styles.auctions} ${styles.captainCard}`} aria-label="Loading error">
@@ -108,21 +110,21 @@ export default function CaptainDashboardPage({ email }) {
                 </div>
                 <dl className={styles.captainPurse}>
                   <dt>Remaining purse</dt>
-                  <dd>{rupees.format(team.purse_remaining)}</dd>
+                  <dd key={team.purse_remaining}>{rupees.format(team.purse_remaining)}</dd>
                 </dl>
               </div>
               <CaptainBidding team={team} formatMoney={rupees.format} refresh={refresh} />
               {team.auction_status === 'completed' && (
                 <p><Link to={`/captain/${team.auction_id}/results`}>View final results</Link></p>
               )}
-              <h3>Squad</h3>
+              <h3 className={styles.squadHeading}>Squad <span>{team.squad.length}</span></h3>
               {team.squad.length === 0 && <p>No players in your squad yet.</p>}
               {team.squad.length > 0 && (
                 <ul className={styles.auctionList}>
                   {team.squad.map(player => (
                     <li className={styles.squadRow} key={player.id}>
                       <strong>{player.name}</strong>
-                      <span>{player.role}</span>
+                      <span>{playerRoles[player.role] ?? player.role}</span>
                     </li>
                   ))}
                 </ul>
