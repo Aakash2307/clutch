@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import styles from './DashboardPage.module.css'
+import LiveLot from './LiveLot.jsx'
 
 export default function CaptainBidding({ team, formatMoney, refresh }) {
   const [ready, setReady] = useState(false)
@@ -9,6 +10,7 @@ export default function CaptainBidding({ team, formatMoney, refresh }) {
   const [confirmation, setConfirmation] = useState('')
   const player = team.current_player
   const live = team.auction_status === 'live'
+  const completed = team.auction_status === 'completed'
 
   useEffect(() => {
     if (!live || !ready || player) return
@@ -44,15 +46,14 @@ export default function CaptainBidding({ team, formatMoney, refresh }) {
     }
   }
 
-  if (!live && team.auction_status !== 'paused') return null
+  if (!live && !completed && team.auction_status !== 'paused') return null
 
   return (
     <section className={styles.biddingPanel} aria-label="Live bidding">
       <h3>Live bidding</h3>
-      {!live ? <p>The auction is paused.</p> : player ? (
+      <LiveLot snapshot={team} formatMoney={formatMoney}>
+      {!live ? (!completed && <p>The auction is paused.</p>) : player ? (
         <>
-          <p className={styles.lotName}>{player.name} <span>{player.role}</span></p>
-          <p>{team.highest_bid == null ? 'No bids yet' : `Highest bid ${formatMoney(team.highest_bid)}`}</p>
           {team.team_is_leading ? <p>Your team has the highest bid.</p> : (
             <button type="button" disabled={busy || team.next_bid > team.purse_remaining} onClick={() => send(
               'place_current_player_bid',
@@ -72,6 +73,7 @@ export default function CaptainBidding({ team, formatMoney, refresh }) {
       )}
       {confirmation && <p role="status">{confirmation}</p>}
       {error && <p className={styles.error} role="alert">{error}</p>}
+      </LiveLot>
     </section>
   )
 }

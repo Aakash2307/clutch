@@ -243,6 +243,11 @@
   color: #ffb4ae;
 }
 
+.liveOverview {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+
 .card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);

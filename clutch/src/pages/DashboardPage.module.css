@@ -236,17 +236,6 @@
   background: var(--color-bg);
 }
 
-.lotName {
-  font-size: 1.35rem;
-  font-weight: 700;
-}
-
-.lotName span {
-  display: block;
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-  text-transform: capitalize;
-}
 
 @media (max-width: 43rem) {
   .auctionRow {

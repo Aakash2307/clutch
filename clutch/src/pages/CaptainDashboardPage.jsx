@@ -18,31 +18,40 @@ export default function CaptainDashboardPage({ email }) {
   const refresh = useCallback(() => setRequest(value => value + 1), [])
 
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') refresh()
-    }, 4_000)
     window.addEventListener('focus', refresh)
     return () => {
-      window.clearInterval(timer)
       window.removeEventListener('focus', refresh)
     }
   }, [refresh])
 
   useEffect(() => {
     const controller = new AbortController()
+    let timer
 
     async function loadTeams() {
+      let delay = 4_000
       try {
         const { data, error } = await supabase.rpc('get_captain_dashboard').abortSignal(controller.signal)
-        if (!controller.signal.aborted) setResult({ teams: data, error })
+        if (!controller.signal.aborted) {
+          setResult(error ? previous => ({ ...previous, error }) : { teams: data, error: null })
+          if (data?.some(team => team.auction_status === 'live')) delay = 1_000
+        }
       } catch {
-        if (!controller.signal.aborted) setResult({ error: true })
+        if (!controller.signal.aborted) setResult(previous => ({ ...previous, error: true }))
+      } finally {
+        if (!controller.signal.aborted) timer = window.setTimeout(() => {
+          if (document.visibilityState === 'visible') loadTeams()
+          else refresh()
+        }, delay)
       }
     }
 
     loadTeams()
-    return () => controller.abort()
-  }, [request])
+    return () => {
+      controller.abort()
+      window.clearTimeout(timer)
+    }
+  }, [request, refresh])
 
   async function signOut() {
     setSigningOut(true)

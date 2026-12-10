@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import AuctionTeams from './AuctionTeams.jsx'
@@ -6,6 +6,7 @@ import AuctionPlayers from './AuctionPlayers.jsx'
 import AuctionSettingsForm from './AuctionSettingsForm.jsx'
 import AuctionReadiness from './AuctionReadiness.jsx'
 import StartAuctionButton from './StartAuctionButton.jsx'
+import OrganiserLiveAuction from './OrganiserLiveAuction.jsx'
 import styles from './AuctionDetailPage.module.css'
 
 const sections = ['Overview', 'Teams', 'Players']
@@ -47,6 +48,11 @@ export default function AuctionDetailPage() {
   const current = result?.id === id ? result : null
   const auction = current?.data
   const editing = section === 'Overview' && auction?.status === 'draft' && searchParams.get('edit') === 'settings'
+  const updateAuctionStatus = useCallback(status => {
+    setResult(previous => previous?.id === id && previous.data?.status !== status
+      ? { ...previous, data: { ...previous.data, status } }
+      : previous)
+  }, [id])
 
   function saveSettings(data) {
     setResult({ id, data, error: null })
@@ -132,11 +138,10 @@ export default function AuctionDetailPage() {
                   }} />
                 )}
                 {auction.status === 'ready' && (
-                  <StartAuctionButton key={id} id={id} onStarted={status => {
-                    setResult(previous => previous?.id === id
-                      ? { ...previous, data: { ...previous.data, status } }
-                      : previous)
-                  }} />
+                  <StartAuctionButton key={id} id={id} onStarted={updateAuctionStatus} />
+                )}
+                {['live', 'paused', 'completed'].includes(auction.status) && (
+                  <OrganiserLiveAuction key={id} id={id} formatMoney={rupees.format} onStatus={updateAuctionStatus} />
                 )}
               </div>
             ) : section === 'Teams' ? (
