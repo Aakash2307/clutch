@@ -40,7 +40,7 @@ function App() {
         loading ? <main><p role="status">Checking your session…</p></main> :
           session ? <Outlet /> : <Navigate to="/login" replace />
       }>
-        <Route path="/dashboard" element={<DashboardPage email={session?.user.email} />} />
+        <Route path="/dashboard" element={<DashboardPage key={session?.user.id} email={session?.user.email} />} />
         <Route path="/auctions/new" element={<CreateAuctionPage />} />
         <Route path="/auctions/:id" element={<AuctionSummaryPage />} />
       </Route>
