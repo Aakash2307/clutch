@@ -140,7 +140,7 @@ export default function AuctionDetailPage() {
                 {auction.status === 'ready' && (
                   <StartAuctionButton key={id} id={id} onStarted={updateAuctionStatus} />
                 )}
-                {['live', 'paused', 'completed'].includes(auction.status) && (
+                {['live', 'paused', 'completed', 'dissolved'].includes(auction.status) && (
                   <OrganiserLiveAuction key={id} id={id} formatMoney={rupees.format} onStatus={updateAuctionStatus} />
                 )}
               </div>

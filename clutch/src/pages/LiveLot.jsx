@@ -28,6 +28,7 @@ function LotClock({ closesAt, serverNow }) {
 
 export default function LiveLot({ snapshot, formatMoney, children }) {
   const { current_player: player, next_player: next, last_result: result } = snapshot
+  const dissolved = snapshot.auction_status === 'dissolved'
 
   return (
     <div className={styles.board}>
@@ -40,7 +41,11 @@ export default function LiveLot({ snapshot, formatMoney, children }) {
                 <p className={styles.player}>{player.name}</p>
                 <p className={styles.meta}>{playerRoles[player.role] ?? player.role}{player.jersey_number && ` · Jersey #${player.jersey_number}`}</p>
               </>
-            ) : <p className={styles.meta}>{snapshot.auction_status === 'completed' ? 'Auction complete' : 'Waiting to open the first lot'}</p>}
+            ) : (
+              <p className={styles.meta}>
+                {dissolved ? 'Auction dissolved by the organiser' : snapshot.auction_status === 'completed' ? 'Auction complete' : 'Waiting to open the first lot'}
+              </p>
+            )}
           </div>
           {player && snapshot.auction_status === 'live' && <LotClock closesAt={snapshot.lot_closes_at} serverNow={snapshot.server_now} />}
         </div>
@@ -54,8 +59,10 @@ export default function LiveLot({ snapshot, formatMoney, children }) {
         {children}
       </div>
       <div className={styles.upcoming}>
-        <h3>Coming up next</h3>
-        {next ? (
+        {!dissolved && <h3>Coming up next</h3>}
+        {dissolved ? (
+          <p className={styles.meta}>Bidding has ended. Completed sales are preserved.</p>
+        ) : next ? (
           <>
             <p className={styles.nextPlayer}>{next.name}</p>
             <p className={styles.meta}>{playerRoles[next.role] ?? next.role}{next.jersey_number && ` · Jersey #${next.jersey_number}`}</p>

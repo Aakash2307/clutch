@@ -6,8 +6,11 @@ import styles from './AuctionDetailPage.module.css'
 export default function OrganiserLiveAuction({ id, formatMoney, onStatus }) {
   const [snapshot, setSnapshot] = useState(null)
   const [error, setError] = useState(false)
+  const [pending, setPending] = useState(false)
+  const [actionError, setActionError] = useState('')
 
   useEffect(() => {
+    if (pending) return
     const controller = new AbortController()
     let timer
 
@@ -20,7 +23,7 @@ export default function OrganiserLiveAuction({ id, formatMoney, onStatus }) {
           if (!error && data) {
             setSnapshot(data)
             onStatus(data.auction_status)
-            if (data.auction_status === 'completed') return
+            if (data.auction_status === 'completed' || data.auction_status === 'dissolved') return
           }
         }
       } catch {
@@ -34,17 +37,52 @@ export default function OrganiserLiveAuction({ id, formatMoney, onStatus }) {
       controller.abort()
       window.clearTimeout(timer)
     }
-  }, [id, onStatus])
+  }, [id, onStatus, pending])
+
+  async function runAction(endpoint) {
+    if (pending) return
+    if (endpoint === 'dissolve_auction' && !window.confirm('Dissolve this auction permanently? Completed sales will be kept and the current lot will close without a sale.')) return
+
+    setPending(true)
+    setActionError('')
+    try {
+      const { data, error } = await supabase.rpc(endpoint, { auction_id: id })
+      if (error) {
+        setActionError(error.message)
+      } else {
+        onStatus(data)
+        setSnapshot(null)
+      }
+    } catch {
+      setActionError('Could not update bidding. Try again.')
+    } finally {
+      setPending(false)
+    }
+  }
+
+  const live = snapshot?.auction_status === 'live'
+  const paused = snapshot?.auction_status === 'paused'
 
   return (
     <section className={styles.liveOverview} aria-label="Live auction">
       {error && <p className={styles.teamError} role="alert">Could not refresh the live auction. Retrying…</p>}
+      {actionError && <p className={styles.teamError} role="alert">{actionError}</p>}
       {!snapshot && !error && <p role="status">Loading the live auction…</p>}
       {snapshot && <LiveLot snapshot={snapshot} formatMoney={formatMoney}>
-        {snapshot.auction_status === 'live' && !snapshot.current_player && (
+        {live && !snapshot.current_player && (
           <p>Waiting for two ready captains. {snapshot.ready_count} ready.</p>
         )}
-        {snapshot.auction_status === 'paused' && <p>The auction is paused.</p>}
+        {paused && <p>Bidding is paused. The current countdown will continue when you resume.</p>}
+        {(live || paused) && (
+          <div className={styles.teamActions} role="group" aria-label="Organiser auction controls">
+            <button type="button" className={styles.teamPrimary} disabled={pending}
+              onClick={() => runAction(live ? 'pause_auction' : 'resume_auction')}>
+              {live ? 'Pause bidding' : 'Resume bidding'}
+            </button>
+            <button type="button" className={styles.secondaryButton} disabled={pending}
+              onClick={() => runAction('dissolve_auction')}>Dissolve auction</button>
+          </div>
+        )}
       </LiveLot>}
     </section>
   )

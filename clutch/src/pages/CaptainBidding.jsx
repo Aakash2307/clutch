@@ -11,6 +11,7 @@ export default function CaptainBidding({ team, formatMoney, refresh }) {
   const player = team.current_player
   const live = team.auction_status === 'live'
   const completed = team.auction_status === 'completed'
+  const dissolved = team.auction_status === 'dissolved'
 
   useEffect(() => {
     if (!live || !ready || player) return
@@ -46,13 +47,13 @@ export default function CaptainBidding({ team, formatMoney, refresh }) {
     }
   }
 
-  if (!live && !completed && team.auction_status !== 'paused') return null
+  if (!live && !completed && !dissolved && team.auction_status !== 'paused') return null
 
   return (
     <section className={styles.biddingPanel} aria-label="Live bidding">
       <h3>Live bidding</h3>
       <LiveLot snapshot={team} formatMoney={formatMoney}>
-      {!live ? (!completed && <p>The auction is paused.</p>) : player ? (
+      {!live ? (team.auction_status === 'paused' && <p>Bidding is paused by the organiser.</p>) : player ? (
         <>
           {team.team_is_leading ? <p>Your team has the highest bid.</p> : (
             <button type="button" disabled={busy || team.next_bid > team.purse_remaining} onClick={() => send(
