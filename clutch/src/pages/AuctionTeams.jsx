@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import styles from './AuctionDetailPage.module.css'
 
-const columns = 'id, name, short_name, purse_remaining'
+const columns = 'id, name, captain_name, purse_remaining'
 
 export default function AuctionTeams({ auctionId, auction, formatMoney }) {
   const [teams, setTeams] = useState(null)
@@ -45,7 +45,7 @@ export default function AuctionTeams({ auctionId, auction, formatMoney }) {
     const form = event.currentTarget
     const fields = new FormData(form)
     const name = fields.get('name').trim()
-    const shortName = fields.get('short_name').trim()
+    const captainName = fields.get('captain_name').trim()
     if (!name) {
       setError('Enter a team name.')
       return
@@ -53,7 +53,7 @@ export default function AuctionTeams({ auctionId, auction, formatMoney }) {
 
     setBusy(true)
     setError('')
-    const values = { name, short_name: shortName || null }
+    const values = { name, captain_name: captainName || null }
     try {
       const table = supabase.from('teams')
       const query = editing
@@ -117,13 +117,14 @@ export default function AuctionTeams({ auctionId, auction, formatMoney }) {
               <li key={team.id}>
                 <div className={styles.teamIdentity}>
                   <strong>{team.name}</strong>
-                  <span>{team.short_name ? `${team.short_name} · ` : ''}{formatMoney(team.purse_remaining)} remaining</span>
+                  {team.captain_name && <span>Captain: {team.captain_name}</span>}
+                  <span>{formatMoney(team.purse_remaining)} remaining</span>
                 </div>
                 <div className={styles.teamActions}>
                   <button className={styles.secondaryButton} type="button" disabled={busy} onClick={() => {
                     setError('')
                     setEditing(team)
-                  }}>Rename</button>
+                  }}>Edit team</button>
                   {auction.status === 'draft' && (
                     <button className={styles.secondaryButton} type="button" disabled={busy} onClick={() => removeTeam(team)}>Delete</button>
                   )}
@@ -135,13 +136,13 @@ export default function AuctionTeams({ auctionId, auction, formatMoney }) {
       </section>
 
       <section className={styles.card} aria-labelledby="team-form-heading">
-        <h2 id="team-form-heading">{editing ? 'Rename team' : 'Add a team'}</h2>
+        <h2 id="team-form-heading">{editing ? 'Edit team' : 'Add a team'}</h2>
         {editing && error && <p className={styles.teamError} role="alert">{error}</p>}
         {atLimit && !editing && <p className={styles.teamCount}>Team limit reached.</p>}
         <form key={editing?.id ?? 'new'} className={styles.teamForm} onSubmit={saveTeam}>
           <fieldset disabled={!teams || busy || (!editing && atLimit)}>
             <label>Team name<input ref={nameInput} name="name" defaultValue={editing?.name} required /></label>
-            <label>Short name (optional)<input name="short_name" defaultValue={editing?.short_name ?? ''} /></label>
+            <label>Captain name (optional)<input name="captain_name" defaultValue={editing?.captain_name ?? ''} /></label>
             <div className={styles.teamActions}>
               <button className={styles.teamPrimary} type="submit">{editing ? 'Save changes' : 'Add team'}</button>
               {editing && <button className={styles.secondaryButton} type="button" onClick={() => {
