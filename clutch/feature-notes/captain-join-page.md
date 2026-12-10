@@ -2,7 +2,7 @@
 
 Opening an invitation at `/join/:token` shows the team and auction names. [Migration 0008](../../supabase/migrations/0008_lookup_captain_invite.sql) adds the lookup function. It exposes only those two names for a valid, unused, unexpired token. Unknown, replaced, expired, and redeemed links show the same unavailable message.
 
-Captains can sign in or create an account using the existing email and password forms. If sign-up requires email confirmation, entering the code in CLUTCH returns the captain to the invitation. If using the email's confirmation link in a separate tab, reopen the original invitation afterward. The signed-in invitation preview is available now. Accepting and assigning the invite to the account is C3.
+Captains can sign in or create an account using the existing email and password forms. If sign-up requires email confirmation, entering the code in CLUTCH returns the captain to the invitation. If using the email's confirmation link in a separate tab, reopen the original invitation afterward. See [accepting a captain invitation](captain-invite-redemption.md) for the next step after sign-in.
 
 ## Verify
 

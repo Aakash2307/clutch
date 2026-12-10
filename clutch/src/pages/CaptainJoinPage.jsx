@@ -3,6 +3,44 @@ import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import styles from './AuctionDetailPage.module.css'
 
+function AcceptInvitation({ token, email, teamName }) {
+  const [busy, setBusy] = useState(false)
+  const [accepted, setAccepted] = useState(false)
+  const [error, setError] = useState('')
+
+  async function accept() {
+    if (busy) return
+    setBusy(true)
+    setError('')
+    try {
+      const { error } = await supabase.rpc('redeem_captain_invite', { token })
+      if (error) {
+        setError(error.message)
+      } else {
+        setAccepted(true)
+      }
+    } catch {
+      setError('Could not accept the invitation. Try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <>
+      <p>Signed in as {email}.</p>
+      {accepted ? (
+        <p role="status">Invitation accepted. You are now the captain of {teamName}.</p>
+      ) : (
+        <button className={styles.teamPrimary} type="button" onClick={accept} disabled={busy}>
+          {busy ? 'Accepting invitation…' : 'Accept invitation'}
+        </button>
+      )}
+      {error && <p className={styles.teamError} role="alert">{error}</p>}
+    </>
+  )
+}
+
 export default function CaptainJoinPage({ session, loading }) {
   const { token } = useParams()
   const validFormat = /^[0-9a-f]{64}$/.test(token)
@@ -48,7 +86,7 @@ export default function CaptainJoinPage({ session, loading }) {
           </div>
         </header>
         <section className={styles.card} aria-label="Invitation status">
-          {unavailable && <p>This invitation is invalid or expired. Ask your organiser for a new link.</p>}
+          {unavailable && <p>This invitation is invalid, expired, or already used. Ask your organiser for a new link.</p>}
           {loadFailed && (
             <>
               <p role="alert">Could not check this invitation.</p>
@@ -60,10 +98,7 @@ export default function CaptainJoinPage({ session, loading }) {
           )}
           {!unavailable && !loadFailed && !invitation && <p role="status">Checking invitation…</p>}
           {invitation && (session ? (
-            <>
-              <p>Signed in as {session.user.email}.</p>
-              <p>Accepting invitations will be available in the next update.</p>
-            </>
+            <AcceptInvitation key={token + session.user.id} token={token} email={session.user.email} teamName={invitation.team_name} />
           ) : (
             <>
               <p>Sign in or create an account to continue with this invitation.</p>
