@@ -4,13 +4,13 @@ import { supabase } from '../lib/supabase.js'
 import styles from './AuctionDetailPage.module.css'
 
 function AcceptInvitation({ token, email, teamName }) {
-  const [busy, setBusy] = useState(false)
+  const [pending, setPending] = useState(null)
   const [accepted, setAccepted] = useState(false)
   const [error, setError] = useState('')
 
   async function accept() {
-    if (busy) return
-    setBusy(true)
+    if (pending) return
+    setPending('accept')
     setError('')
     try {
       const { error } = await supabase.rpc('redeem_captain_invite', { token })
@@ -22,7 +22,21 @@ function AcceptInvitation({ token, email, teamName }) {
     } catch {
       setError('Could not accept the invitation. Try again.')
     } finally {
-      setBusy(false)
+      setPending(null)
+    }
+  }
+
+  async function switchAccount() {
+    if (pending) return
+    setPending('switch')
+    setError('')
+    try {
+      const { error } = await supabase.auth.signOut({ scope: 'local' })
+      if (error) setError(error.message)
+    } catch {
+      setError('Could not sign out. Try again.')
+    } finally {
+      setPending(null)
     }
   }
 
@@ -35,9 +49,14 @@ function AcceptInvitation({ token, email, teamName }) {
           <Link className={styles.teamPrimary} to="/captain">Open captain dashboard</Link>
         </>
       ) : (
-        <button className={styles.teamPrimary} type="button" onClick={accept} disabled={busy}>
-          {busy ? 'Accepting invitation…' : 'Accept invitation'}
-        </button>
+        <div className={styles.teamActions}>
+          <button className={styles.teamPrimary} type="button" onClick={accept} disabled={Boolean(pending)}>
+            {pending === 'accept' ? 'Accepting invitation…' : 'Accept invitation'}
+          </button>
+          <button className={styles.secondaryButton} type="button" onClick={switchAccount} disabled={Boolean(pending)}>
+            {pending === 'switch' ? 'Signing out…' : 'Use a different account'}
+          </button>
+        </div>
       )}
       {error && <p className={styles.teamError} role="alert">{error}</p>}
     </>

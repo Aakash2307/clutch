@@ -4,6 +4,8 @@ Opening an invitation at `/join/:token` shows the team and auction names. [Migra
 
 Captains can sign in or create an account using the existing email and password forms. If sign-up requires email confirmation, entering the code in CLUTCH returns the captain to the invitation. If using the email's confirmation link in a separate tab, reopen the original invitation afterward. See [accepting a captain invitation](captain-invite-redemption.md) for the next step after sign-in.
 
+If the invite opens under the wrong account, choose **Use a different account** before accepting. CLUTCH signs out of the current browser session and keeps the invitation open so you can use **Sign in** or **Create account**.
+
 ## Verify
 
 1. Apply migration 0008 after 0007. From the organiser session, generate and copy a team invitation.
