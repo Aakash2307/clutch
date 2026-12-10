@@ -1,14 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
+import { playerRoles as roles } from '../lib/playerRoles.js'
+import ShareInvite from './ShareInvite.jsx'
 import styles from './AuctionDetailPage.module.css'
 
-const columns = 'id, name, role, notes'
-const roles = {
-  batter: 'Batter',
-  bowler: 'Bowler',
-  'all-rounder': 'All-rounder',
-  wicketkeeper: 'Wicketkeeper',
-}
+const columns = 'id, name, role, notes, registration_request_id'
 
 export default function AuctionPlayers({ auctionId, auctionStatus }) {
   const [players, setPlayers] = useState(null)
@@ -109,6 +105,21 @@ export default function AuctionPlayers({ auctionId, auctionStatus }) {
     <div className={styles.teamWorkspace}>
       <section className={styles.card} aria-labelledby="player-list-heading">
         <h2 id="player-list-heading">Players {players && <span className={styles.teamCount}>{players.length}</span>}</h2>
+        {auctionStatus === 'draft' && (
+          <div className={styles.playerInviteActions}>
+            <ShareInvite
+              label="Player registration"
+              instructions="Share this link with players so they can add their names to the auction. It expires after 7 days, when replaced, or when the auction is marked ready."
+              endpoint="create_player_registration_link"
+              params={{ auction_id: auctionId }}
+              path="/register-player"
+            />
+            <button className={styles.secondaryButton} type="button" disabled={busy || (!players && !loadError)} onClick={() => {
+              setLoadError(false)
+              setRequest(value => value + 1)
+            }}>Refresh players</button>
+          </div>
+        )}
         {!canEdit && <p>Player edits and deletions are locked once the auction goes live.</p>}
         {!players && !loadError && <p role="status">Loading players…</p>}
         {loadError && (
@@ -129,6 +140,7 @@ export default function AuctionPlayers({ auctionId, auctionStatus }) {
                 <div className={styles.teamIdentity}>
                   <strong>{player.name}</strong>
                   <span>{roles[player.role]}</span>
+                  {player.registration_request_id && <span>Self-registered</span>}
                   {player.notes && <span>{player.notes}</span>}
                 </div>
                 {canEdit && (

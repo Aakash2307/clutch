@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import styles from './AuctionDetailPage.module.css'
 
-export default function CaptainInvite({ teamId, disabled }) {
+export default function ShareInvite({ label, instructions, endpoint, params, path, disabled }) {
   const [open, setOpen] = useState(false)
   const [link, setLink] = useState('')
   const [busy, setBusy] = useState(false)
@@ -16,11 +16,11 @@ export default function CaptainInvite({ teamId, disabled }) {
     setError('')
     setCopyStatus('')
     try {
-      const { data: token, error } = await supabase.rpc('create_captain_invite', { team_id: teamId })
+      const { data: token, error } = await supabase.rpc(endpoint, params)
       if (error) {
         setError(error.message)
       } else {
-        setLink(new URL('/join/' + encodeURIComponent(token), window.location.origin).href)
+        setLink(new URL(path + '/' + encodeURIComponent(token), window.location.origin).href)
       }
     } catch {
       setError('Could not generate the invitation. Try again.')
@@ -41,14 +41,14 @@ export default function CaptainInvite({ teamId, disabled }) {
   return (
     <div className={styles.invite}>
       <button className={styles.secondaryButton} type="button" aria-expanded={open} disabled={disabled} onClick={() => setOpen(value => !value)}>
-        {open ? 'Hide captain invite' : 'Captain invite'}
+        {open ? `Hide ${label.toLowerCase()}` : label}
       </button>
       {open && (
         <div className={styles.invitePanel}>
-          <p>Invites expire after 7 days. Generating a link replaces any previous unused link for this team.</p>
+          <p>{instructions}</p>
           {link && (
             <label>
-              Captain invitation link
+              {label} link
               <input readOnly value={link} onFocus={event => event.target.select()} />
             </label>
           )}

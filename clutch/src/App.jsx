@@ -10,6 +10,7 @@ import VerifyEmailPage from './pages/VerifyEmailPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import CaptainJoinPage from './pages/CaptainJoinPage.jsx'
 import CaptainDashboardPage from './pages/CaptainDashboardPage.jsx'
+import PlayerRegistrationPage from './pages/PlayerRegistrationPage.jsx'
 
 function App() {
   const [session, setSession] = useState(null)
@@ -36,6 +37,7 @@ function App() {
     <Routes>
       <Route path="/" element={<LandingPage />} />
       <Route path="/join/:token" element={<CaptainJoinPage session={session} loading={loading} />} />
+      <Route path="/register-player/:token" element={<PlayerRegistrationPage />} />
       <Route path="/login" element={
         session ? <Navigate to={authDestination} replace /> : <OrganiserAuthPage key="login" loading={loading} invitePath={invitePath} captainDashboard={captainDashboard} />
       } />

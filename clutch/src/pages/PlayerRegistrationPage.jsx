@@ -1,0 +1,116 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { playerRoles } from '../lib/playerRoles.js'
+import { supabase } from '../lib/supabase.js'
+import styles from './AuctionDetailPage.module.css'
+
+function RegistrationForm({ token }) {
+  const requestId = useRef(null)
+  const [pending, setPending] = useState(false)
+  const [submitted, setSubmitted] = useState(false)
+  const [error, setError] = useState('')
+
+  async function submit(event) {
+    event.preventDefault()
+    if (pending || submitted) return
+    const form = new FormData(event.currentTarget)
+    const name = form.get('name').trim()
+    if (!name) {
+      setError('Enter your name.')
+      return
+    }
+
+    setPending(true)
+    setError('')
+    try {
+      requestId.current ??= crypto.randomUUID()
+      const { error } = await supabase.rpc('register_auction_player', {
+        token,
+        player_name: name,
+        player_role: form.get('role'),
+        request_id: requestId.current,
+      })
+      if (error) setError(error.message)
+      else setSubmitted(true)
+    } catch {
+      setError('Could not submit your registration. Try again.')
+    } finally {
+      setPending(false)
+    }
+  }
+
+  if (submitted) return <p role="status">Registration submitted. The organiser can now see you in the player list.</p>
+
+  return (
+    <form className={styles.teamForm} onSubmit={submit}>
+      <fieldset disabled={pending}>
+        <label>Your name<input name="name" autoComplete="name" maxLength={120} required /></label>
+        <div>
+          <label htmlFor="registration-role">Cricket role</label>
+          <select id="registration-role" name="role" defaultValue="" required>
+            <option value="" disabled>Choose a role</option>
+            {Object.entries(playerRoles).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </div>
+        <div><button className={styles.teamPrimary} type="submit">{pending ? 'Submitting…' : 'Register as player'}</button></div>
+      </fieldset>
+      {error && <p className={styles.teamError} role="alert">{error}</p>}
+    </form>
+  )
+}
+
+export default function PlayerRegistrationPage() {
+  const { token } = useParams()
+  const validFormat = /^[0-9a-f]{64}$/.test(token)
+  const [result, setResult] = useState(null)
+  const [request, setRequest] = useState(0)
+
+  useEffect(() => {
+    if (!supabase || !validFormat) return
+    const controller = new AbortController()
+
+    async function loadAuction() {
+      try {
+        const { data, error } = await supabase.rpc('lookup_player_registration_link', { token })
+          .abortSignal(controller.signal)
+        if (!controller.signal.aborted) setResult({ token, name: data, error })
+      } catch {
+        if (!controller.signal.aborted) setResult({ token, error: true })
+      }
+    }
+
+    loadAuction()
+    return () => controller.abort()
+  }, [token, validFormat, request])
+
+  const current = result?.token === token ? result : null
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.topBar}>
+        <div className={styles.container}><Link className={styles.wordmark} to="/">CLUTCH</Link></div>
+      </header>
+      <main className={`${styles.container} ${styles.content}`}>
+        <header className={styles.auctionHeader}>
+          <div><h1>Player registration</h1>{current?.name && <p>{current.name}</p>}</div>
+        </header>
+        <section className={styles.card} aria-label="Register as a player">
+          {(!validFormat || (current && !current.error && !current.name)) && (
+            <p>This registration link is unavailable. Ask the organiser for a current link.</p>
+          )}
+          {validFormat && (!supabase || current?.error) && (
+            <>
+              <p role="alert">Could not check the registration link.</p>
+              {supabase && <button className={styles.secondaryButton} type="button" onClick={() => {
+                setResult(null)
+                setRequest(value => value + 1)
+              }}>Try again</button>}
+            </>
+          )}
+          {validFormat && supabase && !current && <p role="status">Checking registration link…</p>}
+          {current?.name && <RegistrationForm key={token} token={token} />}
+        </section>
+      </main>
+    </div>
+  )
+}
