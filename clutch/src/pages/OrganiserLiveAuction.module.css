@@ -29,3 +29,14 @@
 .bar .dissolve:hover:not(:disabled) {
   background: #482728;
 }
+
+.restartOptions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.restartOptions p {
+  color: var(--color-text-muted);
+}

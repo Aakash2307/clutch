@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import LiveLot from './LiveLot.jsx'
 import styles from './AuctionDetailPage.module.css'
 import controls from './OrganiserLiveAuction.module.css'
 
 export default function OrganiserLiveAuction({ id, status, formatMoney, onStatus }) {
+  const navigate = useNavigate()
   const [snapshot, setSnapshot] = useState(null)
   const [error, setError] = useState(false)
   const [pending, setPending] = useState(false)
@@ -52,6 +54,8 @@ export default function OrganiserLiveAuction({ id, status, formatMoney, onStatus
       const { data, error } = await supabase.rpc(endpoint, { auction_id: id, ...params })
       if (error) {
         setActionError(error.message)
+      } else if (endpoint === 'copy_completed_auction') {
+        navigate(`/auctions/${data}`)
       } else {
         onStatus(data)
         setSnapshot(null)
@@ -66,6 +70,7 @@ export default function OrganiserLiveAuction({ id, status, formatMoney, onStatus
 
   const live = status === 'live'
   const paused = status === 'paused'
+  const completed = status === 'completed'
 
   return (
     <section className={styles.liveOverview} aria-label="Live auction">
@@ -88,6 +93,22 @@ export default function OrganiserLiveAuction({ id, status, formatMoney, onStatus
             <button type="button" className={`${styles.secondaryButton} ${controls.dissolve}`} disabled={pending}
               onClick={() => runAction('dissolve_auction')}>Dissolve auction</button>
           </div>
+        </div>
+      )}
+      {completed && (
+        <div className={controls.restartOptions} role="group" aria-label="Restart auction">
+          <section className={styles.card}>
+            <h2>Start a fresh run</h2>
+            <p>Copy all players, teams, and captain assignments into a new draft with reset purses. This auction stays in your history.</p>
+            <button type="button" className={styles.teamPrimary} disabled={pending}
+              onClick={() => runAction('copy_completed_auction')}>Start a fresh run</button>
+          </section>
+          <section className={styles.card}>
+            <h2>Reopen unsold players</h2>
+            <p>Continue this auction with unsold players, using the same squads and remaining purses.</p>
+            <button type="button" className={styles.secondaryButton} disabled={pending}
+              onClick={() => runAction('reopen_unsold_players')}>Reopen unsold players</button>
+          </section>
         </div>
       )}
       {error && <p className={styles.teamError} role="alert">Could not refresh the live auction. Retrying…</p>}
