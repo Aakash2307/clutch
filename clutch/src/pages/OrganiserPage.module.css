@@ -41,8 +41,7 @@
   font: inherit;
 }
 
-.panel button,
-.action {
+.panel button {
   justify-self: start;
   padding: 0.65rem 1rem;
   background: var(--color-accent);
@@ -54,15 +53,6 @@
   cursor: pointer;
 }
 
-.action {
-  display: inline-block;
-}
-
-.action:hover {
-  background: var(--color-accent-hover);
-  color: var(--color-on-accent);
-}
-
 .panel button:disabled {
   opacity: 0.65;
   cursor: default;
@@ -71,40 +61,4 @@
 .panel [role='alert'] {
   margin: 1rem 0 0;
   color: #ffb4ae;
-}
-
-.dashboard {
-  width: min(calc(100% - 2rem), 46rem);
-}
-
-.auctions {
-  margin-top: 2rem;
-}
-
-.auctionList {
-  list-style: none;
-  padding: 0;
-  margin: 1rem 0 0;
-}
-
-.auctionList li {
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--color-border);
-  overflow-wrap: anywhere;
-}
-
-.auctionList a {
-  font-weight: 700;
-}
-
-.auctionMetadata {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  color: var(--color-text-muted);
-  font-size: 0.9rem;
-}
-
-.auctionMetadata span {
-  text-transform: capitalize;
 }

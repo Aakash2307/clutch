@@ -4,6 +4,8 @@ The organiser dashboard reads auctions from Supabase and displays the name, spor
 
 The query uses the signed-in Supabase session. The [auctions access policies](auctions-table.md) enforce which rows the organiser can read.
 
+The dashboard uses a full-page layout with account controls in the header and a primary **Create auction** action. Each row opens the auction, and row details wrap on narrow screens.
+
 ## Verify
 
 1. Sign in with the organiser who saved a draft and return to the dashboard. Confirm that the draft appears with its sport, status, and creation date.

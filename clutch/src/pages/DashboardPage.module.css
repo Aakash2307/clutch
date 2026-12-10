@@ -1,0 +1,177 @@
+.page {
+  min-height: 100vh;
+}
+
+.container {
+  width: min(100%, 76rem);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+.topBar {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.topBarContent,
+.pageHeader,
+.account {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+
+.topBarContent {
+  min-height: 4.25rem;
+  padding-block: 0.75rem;
+}
+
+.wordmark {
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.account {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.page button,
+.action {
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.page button:hover:not(:disabled) {
+  border-color: var(--color-text-muted);
+}
+
+.page button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.content {
+  padding-block: clamp(2rem, 6vw, 4.5rem);
+}
+
+.pageHeader {
+  margin-bottom: clamp(1.5rem, 5vw, 3rem);
+}
+
+.pageHeader h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4.7vw, 3.5rem);
+  letter-spacing: -0.035em;
+}
+
+.action {
+  display: inline-flex;
+  gap: 0.65rem;
+  align-items: center;
+  padding: 0.75rem 1.1rem;
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-color: transparent;
+}
+
+.action:hover {
+  background: var(--color-accent-hover);
+  color: var(--color-on-accent);
+}
+
+.auctions {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.auctions h2,
+.listMessage {
+  margin: 0;
+  padding: 1.25rem clamp(1rem, 3vw, 2rem);
+}
+
+.auctions h2 {
+  font-size: 1.2rem;
+}
+
+.listMessage {
+  min-height: 8rem;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.auctionList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.auctionRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8rem 9rem auto;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding: 1.1rem clamp(1rem, 3vw, 2rem);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+
+.auctionRow:hover,
+.auctionRow:focus-visible {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+.auctionIdentity {
+  display: grid;
+  gap: 0.15rem;
+  overflow-wrap: anywhere;
+}
+
+.auctionIdentity span,
+.auctionRow time {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.auctionIdentity span,
+.status {
+  text-transform: capitalize;
+}
+
+.status {
+  justify-self: start;
+  border: 1px solid var(--color-border);
+  border-radius: 2rem;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.85rem;
+}
+
+.status[data-status='draft'] {
+  color: var(--color-accent);
+}
+
+.arrow {
+  color: var(--color-accent);
+}
+
+.error {
+  color: #ffb4ae;
+}
+
+@media (max-width: 43rem) {
+  .auctionRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
