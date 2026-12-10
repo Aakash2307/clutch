@@ -201,6 +201,32 @@
   color: var(--color-text-muted);
 }
 
+.readiness {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.readiness h2 {
+  margin-bottom: 0.35rem;
+}
+
+.readiness p {
+  margin: 0;
+}
+
+.readiness div p {
+  color: var(--color-text-muted);
+}
+
+.readinessError {
+  flex-basis: 100%;
+  color: #ffb4ae;
+}
+
 .card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);

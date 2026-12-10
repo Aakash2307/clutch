@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase.js'
 import AuctionTeams from './AuctionTeams.jsx'
 import AuctionPlayers from './AuctionPlayers.jsx'
 import AuctionSettingsForm from './AuctionSettingsForm.jsx'
+import AuctionReadiness from './AuctionReadiness.jsx'
 import styles from './AuctionDetailPage.module.css'
 
 const sections = ['Overview', 'Teams', 'Players']
@@ -123,6 +124,20 @@ export default function AuctionDetailPage() {
                     <div><dt>Maximum squad size</dt><dd>{auction.max_squad_size}</dd></div>
                   </dl>
                 </section>
+                {auction.status === 'draft' && (
+                  <AuctionReadiness key={id} auctionId={id} onReady={data => {
+                    setResult(previous => previous?.id === id ? { id, data, error: null } : previous)
+                    setSavedId(null)
+                  }} />
+                )}
+                {auction.status === 'ready' && (
+                  <section className={`${styles.card} ${styles.readiness}`} aria-labelledby="auction-ready">
+                    <div>
+                      <h2 id="auction-ready">Auction is ready</h2>
+                      <p>Auction settings are locked.</p>
+                    </div>
+                  </section>
+                )}
               </div>
             ) : section === 'Teams' ? (
               <AuctionTeams key={id} auctionId={id} auction={auction} formatMoney={rupees.format} />
