@@ -46,8 +46,7 @@
   overflow-wrap: anywhere;
 }
 
-.auctionHeader p,
-.sectionState p {
+.auctionHeader p {
   color: var(--color-text-muted);
   margin: 0;
 }
@@ -149,6 +148,8 @@
 }
 
 .teamForm input,
+.teamForm select,
+.teamForm textarea,
 .secondaryButton,
 .teamPrimary {
   border: 1px solid var(--color-border);
@@ -159,8 +160,14 @@
   font: inherit;
 }
 
-.teamForm input {
+.teamForm input,
+.teamForm select,
+.teamForm textarea {
   width: 100%;
+}
+
+.teamForm textarea {
+  resize: vertical;
 }
 
 .secondaryButton,

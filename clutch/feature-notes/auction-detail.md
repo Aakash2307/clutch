@@ -2,7 +2,7 @@
 
 Open a saved auction from the organiser dashboard or the create-auction form. The workspace shows the auction name, sport, status, and creation date. Overview displays the configured team count, squad limit, and bidding amounts in rupees.
 
-Overview, Teams, and Players can be opened directly and retain their selection on refresh. The Teams and Players sections will gain management controls in Part B. The workspace spans the page on desktop and stacks settings on narrow screens.
+Overview, Teams, and Players can be opened directly and retain their selection on refresh. See [team management](auction-teams.md) and [player management](auction-players.md) for the controls in those sections. The workspace spans the page on desktop and stacks settings on narrow screens.
 
 The auction is looked up by ID under the current Supabase session. A missing auction and an auction hidden by the owner-only access policy both show **Auction not found**.
 
