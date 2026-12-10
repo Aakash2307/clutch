@@ -3,7 +3,7 @@ import { Navigate, Outlet, Routes, Route } from 'react-router-dom'
 import { supabase } from './lib/supabase.js'
 import DashboardPage from './pages/DashboardPage.jsx'
 import CreateAuctionPage from './pages/CreateAuctionPage.jsx'
-import AuctionSummaryPage from './pages/AuctionSummaryPage.jsx'
+import AuctionDetailPage from './pages/AuctionDetailPage.jsx'
 import LandingPage from './pages/LandingPage.jsx'
 import OrganiserAuthPage from './pages/OrganiserAuthPage.jsx'
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx'
@@ -42,7 +42,7 @@ function App() {
       }>
         <Route path="/dashboard" element={<DashboardPage key={session?.user.id} email={session?.user.email} />} />
         <Route path="/auctions/new" element={<CreateAuctionPage />} />
-        <Route path="/auctions/:id" element={<AuctionSummaryPage />} />
+        <Route path="/auctions/:id" element={<AuctionDetailPage key={session?.user.id} />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

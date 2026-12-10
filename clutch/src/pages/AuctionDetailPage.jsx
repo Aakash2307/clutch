@@ -1,0 +1,113 @@
+import { useEffect, useState } from 'react'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { supabase } from '../lib/supabase.js'
+import styles from './AuctionDetailPage.module.css'
+
+const sections = ['Overview', 'Teams', 'Players']
+const rupees = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0,
+})
+const createdDate = new Intl.DateTimeFormat('en-IN', { dateStyle: 'long' })
+
+export default function AuctionDetailPage() {
+  const { id } = useParams()
+  const [searchParams] = useSearchParams()
+  const section = sections.find(label => label.toLowerCase() === searchParams.get('section')) ?? 'Overview'
+  const [result, setResult] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadAuction() {
+      try {
+        const { data, error } = await supabase
+          .from('auctions')
+          .select('name, sport, status, team_count, max_squad_size, team_purse, base_price, bid_increment, created_at')
+          .eq('id', id)
+          .abortSignal(controller.signal)
+          .maybeSingle()
+        if (!controller.signal.aborted) setResult({ id, data, error: error?.code === '22P02' ? null : error })
+      } catch {
+        if (!controller.signal.aborted) setResult({ id, error: true })
+      }
+    }
+
+    loadAuction()
+    return () => controller.abort()
+  }, [id])
+
+  const current = result?.id === id ? result : null
+  const auction = current?.data
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.topBar}>
+        <div className={styles.container}>
+          <Link className={styles.wordmark} to="/dashboard">CLUTCH</Link>
+          <Link to="/dashboard">Dashboard</Link>
+        </div>
+      </header>
+
+      <main className={`${styles.container} ${styles.content}`}>
+        {!current && <p role="status">Loading auction…</p>}
+        {current?.error && <p role="alert">Could not load the auction. Refresh to try again.</p>}
+        {current && !current.error && !auction && <h1>Auction not found</h1>}
+
+        {auction && (
+          <>
+            <header className={styles.auctionHeader}>
+              <div>
+                <h1>{auction.name}</h1>
+                <p>
+                  <span className={styles.sport}>{auction.sport}</span>
+                  {' · Created '}
+                  <time dateTime={auction.created_at}>{createdDate.format(new Date(auction.created_at))}</time>
+                </p>
+              </div>
+              <span className={styles.status}>{auction.status}</span>
+            </header>
+
+            <nav className={styles.sections} aria-label="Auction sections">
+              {sections.map(label => (
+                <Link
+                  key={label}
+                  to={label === 'Overview' ? { search: '' } : { search: `?section=${label.toLowerCase()}` }}
+                  aria-current={section === label ? 'page' : undefined}
+                >
+                  {label}
+                </Link>
+              ))}
+            </nav>
+
+            {section === 'Overview' ? (
+              <div className={styles.settings}>
+                <section className={styles.card} aria-labelledby="bidding-settings">
+                  <h2 id="bidding-settings">Bidding settings</h2>
+                  <dl className={styles.values}>
+                    <div><dt>Purse per team</dt><dd>{rupees.format(auction.team_purse)}</dd></div>
+                    <div><dt>Base price</dt><dd>{rupees.format(auction.base_price)}</dd></div>
+                    <div><dt>Bid increment</dt><dd>{rupees.format(auction.bid_increment)}</dd></div>
+                  </dl>
+                </section>
+                <section className={styles.card} aria-labelledby="team-settings">
+                  <h2 id="team-settings">Team setup</h2>
+                  <dl className={styles.values}>
+                    <div><dt>Number of teams</dt><dd>{auction.team_count}</dd></div>
+                    <div><dt>Maximum squad size</dt><dd>{auction.max_squad_size}</dd></div>
+                  </dl>
+                </section>
+              </div>
+            ) : (
+              <section className={`${styles.card} ${styles.sectionState}`}>
+                <h2>{section}</h2>
+                <p>{section === 'Teams' ? 'Team management is not available yet.' : 'Player management is not available yet.'}</p>
+              </section>
+            )}
+          </>
+        )}
+      </main>
+    </div>
+  )
+}
