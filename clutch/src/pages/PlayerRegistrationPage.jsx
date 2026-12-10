@@ -2,10 +2,22 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { playerRoles } from '../lib/playerRoles.js'
 import { supabase } from '../lib/supabase.js'
+import { uploadAuctionPhoto } from '../lib/auctionPhotos.js'
+import { AuctionPhotoField } from '../components/AuctionPhoto.jsx'
 import styles from './AuctionDetailPage.module.css'
+
+function newRegistrationId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  bytes[6] = (bytes[6] & 0x0f) | 0x40
+  bytes[8] = (bytes[8] & 0x3f) | 0x80
+  const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-')
+}
 
 function RegistrationForm({ token }) {
   const requestId = useRef(null)
+  const upload = useRef(null)
+  const [photo, setPhoto] = useState(null)
   const [pending, setPending] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [error, setError] = useState('')
@@ -23,18 +35,23 @@ function RegistrationForm({ token }) {
     setPending(true)
     setError('')
     try {
-      requestId.current ??= crypto.randomUUID()
-      const { error } = await supabase.rpc('register_auction_player', {
+      requestId.current ??= newRegistrationId()
+      const params = {
         token,
         player_name: name,
         player_role: form.get('role'),
         request_id: requestId.current,
         player_jersey_number: form.get('jersey_number').trim() || null,
-      })
+      }
+      if (photo) {
+        upload.current = await uploadAuctionPhoto(photo, token, 'player', upload.current)
+        params.photo_path = upload.current.path
+      }
+      const { error } = await supabase.rpc(photo ? 'register_auction_player_with_photo' : 'register_auction_player', params)
       if (error) setError(error.message)
       else setSubmitted(true)
-    } catch {
-      setError('Could not submit your registration. Try again.')
+    } catch (error) {
+      setError(error.message || 'Could not submit your registration. Try again.')
     } finally {
       setPending(false)
     }
@@ -57,6 +74,7 @@ function RegistrationForm({ token }) {
           Jersey number (optional)
           <input name="jersey_number" inputMode="numeric" pattern="[0-9]{1,3}" maxLength={3} title="Enter one to three digits" />
         </label>
+        <AuctionPhotoField label="Player photo" onChange={setPhoto} />
         <div><button className={styles.teamPrimary} type="submit">{pending ? 'Submitting…' : 'Register as player'}</button></div>
       </fieldset>
       {error && <p className={styles.teamError} role="alert">{error}</p>}

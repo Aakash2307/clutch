@@ -1,9 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
+import { uploadAuctionPhoto } from '../lib/auctionPhotos.js'
+import { AuctionPhotoField } from '../components/AuctionPhoto.jsx'
 import styles from './AuctionDetailPage.module.css'
 
 function AcceptInvitation({ token, email, teamName }) {
+  const upload = useRef(null)
+  const [photo, setPhoto] = useState(null)
   const [pending, setPending] = useState(null)
   const [accepted, setAccepted] = useState(false)
   const [error, setError] = useState('')
@@ -13,14 +17,19 @@ function AcceptInvitation({ token, email, teamName }) {
     setPending('accept')
     setError('')
     try {
-      const { error } = await supabase.rpc('redeem_captain_invite', { token })
+      const params = { token }
+      if (photo) {
+        upload.current = await uploadAuctionPhoto(photo, token, 'captain', upload.current)
+        params.photo_path = upload.current.path
+      }
+      const { error } = await supabase.rpc(photo ? 'redeem_captain_invite_with_photo' : 'redeem_captain_invite', params)
       if (error) {
         setError(error.message)
       } else {
         setAccepted(true)
       }
-    } catch {
-      setError('Could not accept the invitation. Try again.')
+    } catch (error) {
+      setError(error.message || 'Could not accept the invitation. Try again.')
     } finally {
       setPending(null)
     }
@@ -49,14 +58,17 @@ function AcceptInvitation({ token, email, teamName }) {
           <Link className={styles.teamPrimary} to="/captain">Open captain dashboard</Link>
         </>
       ) : (
-        <div className={styles.teamActions}>
-          <button className={styles.teamPrimary} type="button" onClick={accept} disabled={Boolean(pending)}>
-            {pending === 'accept' ? 'Accepting invitation…' : 'Accept invitation'}
-          </button>
-          <button className={styles.secondaryButton} type="button" onClick={switchAccount} disabled={Boolean(pending)}>
-            {pending === 'switch' ? 'Signing out…' : 'Use a different account'}
-          </button>
-        </div>
+        <>
+          <AuctionPhotoField label="Captain photo" disabled={Boolean(pending)} onChange={setPhoto} />
+          <div className={styles.teamActions}>
+            <button className={styles.teamPrimary} type="button" onClick={accept} disabled={Boolean(pending)}>
+              {pending === 'accept' ? 'Accepting invitation…' : 'Accept invitation'}
+            </button>
+            <button className={styles.secondaryButton} type="button" onClick={switchAccount} disabled={Boolean(pending)}>
+              {pending === 'switch' ? 'Signing out…' : 'Use a different account'}
+            </button>
+          </div>
+        </>
       )}
       {error && <p className={styles.teamError} role="alert">{error}</p>}
     </>

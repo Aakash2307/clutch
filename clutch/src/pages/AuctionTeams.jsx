@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import ShareInvite from './ShareInvite.jsx'
+import AuctionPhoto from '../components/AuctionPhoto.jsx'
 import styles from './AuctionDetailPage.module.css'
 
 const columns = 'id, name, captain_name, purse_remaining'
@@ -60,7 +61,7 @@ export default function AuctionTeams({ auctionId, auction, formatMoney }) {
         const { data, error } = await supabase.rpc('get_auction_captain_assignments', { auction_id: auctionId })
           .abortSignal(controller.signal)
         if (!controller.signal.aborted) {
-          setAssignments(error ? null : new Map(data.map(row => [row.team_id, row.captain_email])))
+          setAssignments(error ? null : new Map(data.map(row => [row.team_id, row])))
           setAssignmentError(Boolean(error))
         }
       } catch {
@@ -188,10 +189,12 @@ export default function AuctionTeams({ auctionId, auction, formatMoney }) {
           <ul className={styles.teamList}>
             {teams.map(team => {
               const joined = assignments?.has(team.id)
-              const captainEmail = assignments?.get(team.id)
+              const captain = assignments?.get(team.id)
+              const captainEmail = captain?.captain_email
               return (
                 <li key={team.id}>
                   <div className={styles.teamIdentity}>
+                    <AuctionPhoto path={captain?.photo_path} alt={`Captain of ${team.name}`} />
                     <strong>{team.name}</strong>
                     {team.captain_name && <span>Captain: {team.captain_name}</span>}
                     <span>{formatMoney(team.purse_remaining)} remaining</span>

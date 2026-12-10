@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import { playerRoles as roles } from '../lib/playerRoles.js'
 import ShareInvite from './ShareInvite.jsx'
+import AuctionPhoto from '../components/AuctionPhoto.jsx'
 import styles from './AuctionDetailPage.module.css'
 
-const columns = 'id, name, role, notes, registration_request_id, jersey_number'
+const columns = 'id, name, role, notes, registration_request_id, jersey_number, photo_path'
 
 export default function AuctionPlayers({ auctionId, auctionStatus }) {
   const [players, setPlayers] = useState(null)
@@ -139,6 +140,7 @@ export default function AuctionPlayers({ auctionId, auctionStatus }) {
             {players.map(player => (
               <li key={player.id}>
                 <div className={styles.teamIdentity}>
+                  <AuctionPhoto path={player.photo_path} alt={`Photo of ${player.name}`} />
                   <strong>{player.name}</strong>
                   <span>{roles[player.role]}</span>
                   {player.jersey_number && <span>Jersey #{player.jersey_number}</span>}
