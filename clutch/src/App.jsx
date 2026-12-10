@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Navigate, Routes, Route } from 'react-router-dom'
+import { Navigate, Outlet, Routes, Route } from 'react-router-dom'
 import { supabase } from './lib/supabase.js'
 import DashboardPage from './pages/DashboardPage.jsx'
+import CreateAuctionPage from './pages/CreateAuctionPage.jsx'
+import AuctionSummaryPage from './pages/AuctionSummaryPage.jsx'
 import LandingPage from './pages/LandingPage.jsx'
 import OrganiserAuthPage from './pages/OrganiserAuthPage.jsx'
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx'
@@ -34,10 +36,14 @@ function App() {
       <Route path="/verify-email" element={
         session ? <Navigate to="/dashboard" replace /> : <VerifyEmailPage loading={loading} />
       } />
-      <Route path="/dashboard" element={
+      <Route element={
         loading ? <main><p role="status">Checking your session…</p></main> :
-          session ? <DashboardPage email={session.user.email} /> : <Navigate to="/login" replace />
-      } />
+          session ? <Outlet /> : <Navigate to="/login" replace />
+      }>
+        <Route path="/dashboard" element={<DashboardPage email={session?.user.email} />} />
+        <Route path="/auctions/new" element={<CreateAuctionPage />} />
+        <Route path="/auctions/:id" element={<AuctionSummaryPage />} />
+      </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   )

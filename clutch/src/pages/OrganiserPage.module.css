@@ -30,7 +30,8 @@
   gap: 0.25rem;
 }
 
-.form input {
+.form input,
+.form select {
   width: 100%;
   padding: 0.65rem;
   background: var(--color-bg);
@@ -40,7 +41,8 @@
   font: inherit;
 }
 
-.panel button {
+.panel button,
+.action {
   justify-self: start;
   padding: 0.65rem 1rem;
   background: var(--color-accent);
@@ -50,6 +52,15 @@
   font: inherit;
   font-weight: 700;
   cursor: pointer;
+}
+
+.action {
+  display: inline-block;
+}
+
+.action:hover {
+  background: var(--color-accent-hover);
+  color: var(--color-on-accent);
 }
 
 .panel button:disabled {

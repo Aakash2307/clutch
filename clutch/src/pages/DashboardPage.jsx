@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import styles from './OrganiserPage.module.css'
 
@@ -24,6 +25,7 @@ export default function DashboardPage({ email }) {
     <main className={styles.panel}>
       <h1>Organiser dashboard</h1>
       <p>Signed in as {email}</p>
+      <p><Link className={styles.action} to="/auctions/new">Create auction</Link></p>
       <button type="button" onClick={handleSignOut} disabled={signingOut}>
         {signingOut ? 'Signing out…' : 'Sign out'}
       </button>
