@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
+import CaptainInvite from './CaptainInvite.jsx'
 import styles from './AuctionDetailPage.module.css'
 
 const columns = 'id, name, captain_name, purse_remaining'
@@ -129,6 +130,7 @@ export default function AuctionTeams({ auctionId, auction, formatMoney }) {
                     <button className={styles.secondaryButton} type="button" disabled={busy} onClick={() => removeTeam(team)}>Delete</button>
                   )}
                 </div>
+                <CaptainInvite teamId={team.id} disabled={busy} />
               </li>
             ))}
           </ul>

@@ -265,6 +265,40 @@
   font-variant-numeric: tabular-nums;
 }
 
+.invite {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
+.invitePanel {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.invitePanel p {
+  margin: 0;
+}
+
+.invitePanel label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.invitePanel input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
 @media (max-width: 45rem) {
   .settings,
   .teamWorkspace {
