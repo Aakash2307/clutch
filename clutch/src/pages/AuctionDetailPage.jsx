@@ -7,6 +7,8 @@ import AuctionSettingsForm from './AuctionSettingsForm.jsx'
 import AuctionReadiness from './AuctionReadiness.jsx'
 import StartAuctionButton from './StartAuctionButton.jsx'
 import OrganiserLiveAuction from './OrganiserLiveAuction.jsx'
+import ShareInvite from './ShareInvite.jsx'
+import publicView from './PublicAuctionPage.module.css'
 import styles from './AuctionDetailPage.module.css'
 
 const sections = ['Overview', 'Teams', 'Players']
@@ -143,6 +145,17 @@ export default function AuctionDetailPage() {
                 {['live', 'paused', 'completed', 'dissolved'].includes(auction.status) && (
                   <OrganiserLiveAuction key={id} id={id} status={auction.status} formatMoney={rupees.format} onStatus={updateAuctionStatus} />
                 )}
+                <section className={`${styles.card} ${publicView.shareCard}`} aria-labelledby="public-view-heading">
+                  <h2 id="public-view-heading">Spectator view</h2>
+                  <ShareInvite
+                    key={id}
+                    label="Share live view"
+                    instructions="Anyone with this link can watch the auction. Generating a new link replaces the previous one."
+                    endpoint="create_auction_view_link"
+                    params={{ auction_id: id }}
+                    path="/a"
+                  />
+                </section>
               </div>
             ) : section === 'Teams' ? (
               <AuctionTeams key={id} auctionId={id} auction={auction} formatMoney={rupees.format} />
