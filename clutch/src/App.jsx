@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate, Outlet, Routes, Route } from 'react-router-dom'
+import { Navigate, Outlet, Routes, Route, useLocation } from 'react-router-dom'
 import { supabase } from './lib/supabase.js'
 import DashboardPage from './pages/DashboardPage.jsx'
 import CreateAuctionPage from './pages/CreateAuctionPage.jsx'
@@ -8,10 +8,16 @@ import LandingPage from './pages/LandingPage.jsx'
 import OrganiserAuthPage from './pages/OrganiserAuthPage.jsx'
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
+import CaptainJoinPage from './pages/CaptainJoinPage.jsx'
 
 function App() {
   const [session, setSession] = useState(null)
   const [loading, setLoading] = useState(Boolean(supabase))
+  const { state } = useLocation()
+  const invitePath = typeof state?.invitePath === 'string' && /^\/join\/[0-9a-f]{64}$/.test(state.invitePath)
+    ? state.invitePath
+    : null
+  const authDestination = invitePath ?? '/dashboard'
 
   useEffect(() => {
     if (!supabase) return
@@ -27,14 +33,15 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<LandingPage />} />
+      <Route path="/join/:token" element={<CaptainJoinPage session={session} loading={loading} />} />
       <Route path="/login" element={
-        session ? <Navigate to="/dashboard" replace /> : <OrganiserAuthPage key="login" loading={loading} />
+        session ? <Navigate to={authDestination} replace /> : <OrganiserAuthPage key="login" loading={loading} invitePath={invitePath} />
       } />
       <Route path="/signup" element={
-        session ? <Navigate to="/dashboard" replace /> : <OrganiserAuthPage key="signup" loading={loading} signUp />
+        session ? <Navigate to={authDestination} replace /> : <OrganiserAuthPage key="signup" loading={loading} invitePath={invitePath} signUp />
       } />
       <Route path="/verify-email" element={
-        session ? <Navigate to="/dashboard" replace /> : <VerifyEmailPage loading={loading} />
+        session ? <Navigate to={authDestination} replace /> : <VerifyEmailPage loading={loading} invitePath={invitePath} />
       } />
       <Route element={
         loading ? <main><p role="status">Checking your session…</p></main> :

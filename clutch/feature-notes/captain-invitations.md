@@ -2,7 +2,7 @@
 
 An organiser can open **Captain invite** on any team in the Teams tab, generate a link, and copy it. Links expire after seven days. Generating a replacement invalidates the team's previous unused link. Copy the link before leaving the Teams tab. CLUTCH keeps the returned link in the open page, and the database stores only its SHA-256 hash.
 
-[Migration 0007](../../supabase/migrations/0007_create_captain_invites.sql) adds the invite table and owner-only generation function. The browser has no direct access to the table. Deleting a team deletes its invitations. The link's join page and redemption are subsequent tasks.
+[Migration 0007](../../supabase/migrations/0007_create_captain_invites.sql) adds the invite table and owner-only generation function. The browser has no direct access to the table. Deleting a team deletes its invitations. See [the captain join page](captain-join-page.md) for testing an invitation in the browser.
 
 ## Verify
 

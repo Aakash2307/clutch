@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import styles from './OrganiserPage.module.css'
 
-export default function VerifyEmailPage({ loading }) {
+export default function VerifyEmailPage({ loading, invitePath }) {
   const { state } = useLocation()
   const [email, setEmail] = useState(state?.email ?? '')
   const [busy, setBusy] = useState(false)
@@ -46,7 +46,7 @@ export default function VerifyEmailPage({ loading }) {
 
   return (
     <main className={styles.panel}>
-      <Link to="/login">Back to login</Link>
+      <Link to="/login" state={{ invitePath }}>Back to login</Link>
       <h1>Confirm your email</h1>
       {codeRequested && <p role="status">Check your email for the latest confirmation code.</p>}
       {!supabase && <p role="status">Email verification is unavailable until Supabase is configured.</p>}
