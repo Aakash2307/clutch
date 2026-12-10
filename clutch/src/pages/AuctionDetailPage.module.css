@@ -90,10 +90,98 @@
   border-color: var(--color-accent);
 }
 
-.settings {
+.settings,
+.teamWorkspace {
   display: grid;
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: 1.25rem;
+}
+
+.teamCount,
+.teamIdentity span {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.teamCount {
+  margin-inline-start: 0.4rem;
+}
+
+.teamList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.teamList li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid var(--color-border);
+  padding-block: 0.85rem;
+}
+
+.teamIdentity {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+
+.teamActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.teamForm fieldset {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.teamForm label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.teamForm input,
+.secondaryButton,
+.teamPrimary {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+}
+
+.teamForm input {
+  width: 100%;
+}
+
+.secondaryButton,
+.teamPrimary {
+  cursor: pointer;
+}
+
+.teamPrimary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+}
+
+.secondaryButton:disabled,
+.teamPrimary:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+
+.teamError {
+  color: #ffb4ae;
 }
 
 .card {
@@ -135,7 +223,8 @@
 }
 
 @media (max-width: 45rem) {
-  .settings {
+  .settings,
+  .teamWorkspace {
     grid-template-columns: 1fr;
   }
 }

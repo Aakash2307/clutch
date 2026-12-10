@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
+import AuctionTeams from './AuctionTeams.jsx'
 import styles from './AuctionDetailPage.module.css'
 
 const sections = ['Overview', 'Teams', 'Players']
@@ -99,10 +100,12 @@ export default function AuctionDetailPage() {
                   </dl>
                 </section>
               </div>
+            ) : section === 'Teams' ? (
+              <AuctionTeams key={id} auctionId={id} auction={auction} formatMoney={rupees.format} />
             ) : (
               <section className={`${styles.card} ${styles.sectionState}`}>
-                <h2>{section}</h2>
-                <p>{section === 'Teams' ? 'Team management is not available yet.' : 'Player management is not available yet.'}</p>
+                <h2>Players</h2>
+                <p>Player management is not available yet.</p>
               </section>
             )}
           </>
