@@ -12,6 +12,7 @@ import CaptainJoinPage from './pages/CaptainJoinPage.jsx'
 import CaptainDashboardPage from './pages/CaptainDashboardPage.jsx'
 import PlayerRegistrationPage from './pages/PlayerRegistrationPage.jsx'
 import PublicAuctionPage from './pages/PublicAuctionPage.jsx'
+import AuctionResultsPage from './pages/AuctionResultsPage.jsx'
 
 function App() {
   const [session, setSession] = useState(null)
@@ -40,6 +41,7 @@ function App() {
       <Route path="/join/:token" element={<CaptainJoinPage session={session} loading={loading} />} />
       <Route path="/register-player/:token" element={<PlayerRegistrationPage />} />
       <Route path="/a/:token" element={<PublicAuctionPage />} />
+      <Route path="/a/:token/results" element={<AuctionResultsPage audience="spectator" />} />
       <Route path="/login" element={
         session ? <Navigate to={authDestination} replace /> : <OrganiserAuthPage key="login" loading={loading} invitePath={invitePath} captainDashboard={captainDashboard} />
       } />
@@ -51,12 +53,14 @@ function App() {
       } />
       <Route element={
         loading ? <main><p role="status">Checking your session…</p></main> :
-          session ? <Outlet /> : <Navigate to="/login" state={{ captainDashboard: pathname.toLowerCase().replace(/\/$/, '') === '/captain' }} replace />
+          session ? <Outlet /> : <Navigate to="/login" state={{ captainDashboard: /^\/captain(?:\/|$)/i.test(pathname) }} replace />
       }>
         <Route path="/dashboard" element={<DashboardPage key={session?.user.id} email={session?.user.email} />} />
         <Route path="/captain" element={<CaptainDashboardPage key={session?.user.id} email={session?.user.email} />} />
+        <Route path="/captain/:id/results" element={<AuctionResultsPage key={session?.user.id} audience="captain" />} />
         <Route path="/auctions/new" element={<CreateAuctionPage />} />
         <Route path="/auctions/:id" element={<AuctionDetailPage key={session?.user.id} />} />
+        <Route path="/auctions/:id/results" element={<AuctionResultsPage key={session?.user.id} audience="organiser" />} />
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

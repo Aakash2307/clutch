@@ -112,6 +112,9 @@ export default function CaptainDashboardPage({ email }) {
                 </dl>
               </div>
               <CaptainBidding team={team} formatMoney={rupees.format} refresh={refresh} />
+              {team.auction_status === 'completed' && (
+                <p><Link to={`/captain/${team.auction_id}/results`}>View final results</Link></p>
+              )}
               <h3>Squad</h3>
               {team.squad.length === 0 && <p>No players in your squad yet.</p>}
               {team.squad.length > 0 && (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, Navigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import LiveLot from './LiveLot.jsx'
 import workspace from './AuctionDetailPage.module.css'
@@ -58,6 +58,8 @@ export default function PublicAuctionPage() {
   const current = result?.token === token ? result : null
   const view = current?.data
   const status = view?.lot.auction_status
+
+  if (status === 'completed') return <Navigate to="results" replace />
 
   return (
     <div className={workspace.page}>

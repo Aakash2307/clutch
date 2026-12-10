@@ -1,0 +1,150 @@
+.page {
+  min-height: 100vh;
+}
+
+.topBar {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.topBarInner,
+.main {
+  width: min(100%, 76rem);
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+.topBarInner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  min-height: 4rem;
+  padding-block: 0.75rem;
+}
+
+.brand {
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.main {
+  padding-block: clamp(1.75rem, 5vw, 4rem);
+}
+
+.title {
+  margin-bottom: 2rem;
+}
+
+.title h1 {
+  font-size: clamp(2rem, 5vw, 3.75rem);
+}
+
+.title p {
+  margin-bottom: 0.25rem;
+  color: var(--color-accent);
+  overflow-wrap: anywhere;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+  gap: 1.25rem;
+}
+
+.card,
+.unsold {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-top: 3px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+}
+
+.cardHeader,
+.squadHeading,
+.squad li,
+.empty {
+  padding: 0.85rem clamp(0.9rem, 3vw, 1.4rem);
+}
+
+.cardHeader {
+  background: var(--color-bg);
+}
+
+.cardHeader h2,
+.squadHeading h3 {
+  margin: 0;
+}
+
+.captain {
+  margin: 0 0 0.4rem;
+  color: var(--color-text-muted);
+}
+
+.captain strong {
+  margin-inline-start: 0.4rem;
+  color: var(--color-text);
+}
+
+.squadHeading,
+.squad li {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 0.5rem 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.squadHeading span,
+.playerMeta,
+.empty {
+  color: var(--color-text-muted);
+}
+
+.squad {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.squad li > div {
+  min-width: 0;
+}
+
+.playerMeta {
+  display: block;
+  font-size: 0.9rem;
+}
+
+.price {
+  flex-shrink: 0;
+  color: var(--color-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty {
+  margin-bottom: 0;
+}
+
+.unsold {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+}
+
+.unsold ul {
+  margin-bottom: 0;
+  padding-inline-start: 1.4rem;
+}
+
+.retry {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: 0.4rem 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import LiveLot from './LiveLot.jsx'
 import styles from './AuctionDetailPage.module.css'
@@ -93,6 +93,12 @@ export default function OrganiserLiveAuction({ id, status, formatMoney, onStatus
             <button type="button" className={`${styles.secondaryButton} ${controls.dissolve}`} disabled={pending}
               onClick={() => runAction('dissolve_auction')}>Dissolve auction</button>
           </div>
+        </div>
+      )}
+      {completed && (
+        <div className={controls.bar}>
+          <h2>Final results</h2>
+          <Link className={styles.teamPrimary} to={`/auctions/${id}/results`}>View final results</Link>
         </div>
       )}
       {completed && (
