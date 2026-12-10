@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import styles from './DashboardPage.module.css'
+import CaptainBidding from './CaptainBidding.jsx'
 
 const rupees = new Intl.NumberFormat('en-IN', {
   style: 'currency',
@@ -14,6 +15,18 @@ export default function CaptainDashboardPage({ email }) {
   const [request, setRequest] = useState(0)
   const [signingOut, setSigningOut] = useState(false)
   const [signOutError, setSignOutError] = useState('')
+  const refresh = useCallback(() => setRequest(value => value + 1), [])
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') refresh()
+    }, 4_000)
+    window.addEventListener('focus', refresh)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', refresh)
+    }
+  }, [refresh])
 
   useEffect(() => {
     const controller = new AbortController()
@@ -89,6 +102,7 @@ export default function CaptainDashboardPage({ email }) {
                   <dd>{rupees.format(team.purse_remaining)}</dd>
                 </dl>
               </div>
+              <CaptainBidding team={team} formatMoney={rupees.format} refresh={refresh} />
               <h3>Squad</h3>
               {team.squad.length === 0 && <p>No players in your squad yet.</p>}
               {team.squad.length > 0 && (
