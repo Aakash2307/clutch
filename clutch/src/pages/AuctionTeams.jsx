@@ -14,6 +14,7 @@ export default function AuctionTeams({ auctionId, auction, formatMoney }) {
   const [error, setError] = useState('')
   const [assignments, setAssignments] = useState(null)
   const [assignmentError, setAssignmentError] = useState(false)
+  const [captainRemovalError, setCaptainRemovalError] = useState('')
   const [assignmentRequest, setAssignmentRequest] = useState(0)
   const nameInput = useRef(null)
   const atLimit = teams?.length >= auction.team_count
@@ -131,6 +132,30 @@ export default function AuctionTeams({ auctionId, auction, formatMoney }) {
     }
   }
 
+  async function removeCaptain(team) {
+    if (busy || !window.confirm(`Remove the captain from ${team.name}? You can then send a new invite.`)) return
+    setBusy(true)
+    setCaptainRemovalError('')
+    try {
+      const { error } = await supabase.rpc('remove_team_captain', { team_id: team.id })
+      if (error) {
+        setCaptainRemovalError(error.message)
+        return
+      }
+      setAssignments(previous => {
+        if (!previous) return previous
+        const updated = new Map(previous)
+        updated.delete(team.id)
+        return updated
+      })
+      setAssignmentRequest(request => request + 1)
+    } catch {
+      setCaptainRemovalError('Could not remove the captain. Try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <div className={styles.teamWorkspace}>
       <section className={styles.card} aria-labelledby="team-list-heading">
@@ -158,6 +183,7 @@ export default function AuctionTeams({ auctionId, auction, formatMoney }) {
           </div>
         )}
         {!editing && error && <p className={styles.teamError} role="alert">{error}</p>}
+        {captainRemovalError && <p className={styles.teamError} role="alert">{captainRemovalError}</p>}
         {teams?.length > 0 && (
           <ul className={styles.teamList}>
             {teams.map(team => {
@@ -180,6 +206,11 @@ export default function AuctionTeams({ auctionId, auction, formatMoney }) {
                       setError('')
                       setEditing(team)
                     }}>Edit team</button>
+                    {joined && (
+                      <button className={styles.secondaryButton} type="button" disabled={busy} onClick={() => removeCaptain(team)}>
+                        Remove captain
+                      </button>
+                    )}
                     {auction.status === 'draft' && (
                       <button className={styles.secondaryButton} type="button" disabled={busy} onClick={() => removeTeam(team)}>Delete</button>
                     )}
