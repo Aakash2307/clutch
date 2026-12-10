@@ -105,11 +105,11 @@ export default function AuctionPlayers({ auctionId, auctionStatus }) {
     <div className={styles.teamWorkspace}>
       <section className={styles.card} aria-labelledby="player-list-heading">
         <h2 id="player-list-heading">Players {players && <span className={styles.teamCount}>{players.length}</span>}</h2>
-        {auctionStatus === 'draft' && (
+        {canEdit && (
           <div className={styles.playerInviteActions}>
             <ShareInvite
               label="Player registration"
-              instructions="Share this link with players so they can add their names to the auction. It expires after 7 days, when replaced, or when the auction is marked ready."
+              instructions="Share this link with players so they can add their names to the auction. It expires after 7 days, when replaced, or when bidding starts."
               endpoint="create_player_registration_link"
               params={{ auction_id: auctionId }}
               path="/register-player"
@@ -120,6 +120,7 @@ export default function AuctionPlayers({ auctionId, auctionStatus }) {
             }}>Refresh players</button>
           </div>
         )}
+        {!canEdit && <p>Player registration closed when bidding started.</p>}
         {!canEdit && <p>Player edits and deletions are locked once the auction goes live.</p>}
         {!players && !loadError && <p role="status">Loading players…</p>}
         {loadError && (
