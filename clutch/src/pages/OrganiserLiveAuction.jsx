@@ -9,6 +9,7 @@ export default function OrganiserLiveAuction({ id, status, formatMoney, onStatus
   const [error, setError] = useState(false)
   const [pending, setPending] = useState(false)
   const [actionError, setActionError] = useState('')
+  const [actionMessage, setActionMessage] = useState('')
 
   useEffect(() => {
     if (pending) return
@@ -40,19 +41,21 @@ export default function OrganiserLiveAuction({ id, status, formatMoney, onStatus
     }
   }, [id, onStatus, pending])
 
-  async function runAction(endpoint) {
+  async function runAction(endpoint, params = {}) {
     if (pending) return
     if (endpoint === 'dissolve_auction' && !window.confirm('Dissolve this auction permanently? Completed sales will be kept and the current lot will close without a sale.')) return
 
     setPending(true)
     setActionError('')
+    setActionMessage('')
     try {
-      const { data, error } = await supabase.rpc(endpoint, { auction_id: id })
+      const { data, error } = await supabase.rpc(endpoint, { auction_id: id, ...params })
       if (error) {
         setActionError(error.message)
       } else {
         onStatus(data)
         setSnapshot(null)
+        if (endpoint === 'restart_auction_lot_countdown') setActionMessage('Countdown restarted. Existing bids are kept.')
       }
     } catch {
       setActionError('Could not update bidding. Try again.')
@@ -77,6 +80,11 @@ export default function OrganiserLiveAuction({ id, status, formatMoney, onStatus
               onClick={() => runAction(live ? 'pause_auction' : 'resume_auction')}>
               {live ? 'Pause bidding' : 'Resume bidding'}
             </button>
+            <button type="button" className={styles.secondaryButton}
+              disabled={pending || !snapshot?.current_player}
+              onClick={() => runAction('restart_auction_lot_countdown', { player_id: snapshot.current_player.id })}>
+              Restart countdown
+            </button>
             <button type="button" className={`${styles.secondaryButton} ${controls.dissolve}`} disabled={pending}
               onClick={() => runAction('dissolve_auction')}>Dissolve auction</button>
           </div>
@@ -84,6 +92,7 @@ export default function OrganiserLiveAuction({ id, status, formatMoney, onStatus
       )}
       {error && <p className={styles.teamError} role="alert">Could not refresh the live auction. Retrying…</p>}
       {actionError && <p className={styles.teamError} role="alert">{actionError}</p>}
+      {actionMessage && <p role="status">{actionMessage}</p>}
       {!snapshot && !error && <p role="status">Loading the live auction…</p>}
       {snapshot && <LiveLot snapshot={snapshot} formatMoney={formatMoney}>
         {live && !snapshot.current_player && (
