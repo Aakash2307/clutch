@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import LiveLot from './LiveLot.jsx'
 import styles from './AuctionDetailPage.module.css'
+import controls from './OrganiserLiveAuction.module.css'
 
-export default function OrganiserLiveAuction({ id, formatMoney, onStatus }) {
+export default function OrganiserLiveAuction({ id, status, formatMoney, onStatus }) {
   const [snapshot, setSnapshot] = useState(null)
   const [error, setError] = useState(false)
   const [pending, setPending] = useState(false)
@@ -60,28 +61,33 @@ export default function OrganiserLiveAuction({ id, formatMoney, onStatus }) {
     }
   }
 
-  const live = snapshot?.auction_status === 'live'
-  const paused = snapshot?.auction_status === 'paused'
+  const live = status === 'live'
+  const paused = status === 'paused'
 
   return (
     <section className={styles.liveOverview} aria-label="Live auction">
+      {(live || paused) && (
+        <div className={controls.bar} role="group" aria-labelledby="bidding-controls-heading">
+          <div>
+            <h2 id="bidding-controls-heading">Bidding controls</h2>
+            {paused && <p>The countdown will continue when you resume.</p>}
+          </div>
+          <div className={styles.teamActions}>
+            <button type="button" className={styles.teamPrimary} disabled={pending}
+              onClick={() => runAction(live ? 'pause_auction' : 'resume_auction')}>
+              {live ? 'Pause bidding' : 'Resume bidding'}
+            </button>
+            <button type="button" className={`${styles.secondaryButton} ${controls.dissolve}`} disabled={pending}
+              onClick={() => runAction('dissolve_auction')}>Dissolve auction</button>
+          </div>
+        </div>
+      )}
       {error && <p className={styles.teamError} role="alert">Could not refresh the live auction. Retrying…</p>}
       {actionError && <p className={styles.teamError} role="alert">{actionError}</p>}
       {!snapshot && !error && <p role="status">Loading the live auction…</p>}
       {snapshot && <LiveLot snapshot={snapshot} formatMoney={formatMoney}>
         {live && !snapshot.current_player && (
           <p>Waiting for two ready captains. {snapshot.ready_count} ready.</p>
-        )}
-        {paused && <p>Bidding is paused. The current countdown will continue when you resume.</p>}
-        {(live || paused) && (
-          <div className={styles.teamActions} role="group" aria-label="Organiser auction controls">
-            <button type="button" className={styles.teamPrimary} disabled={pending}
-              onClick={() => runAction(live ? 'pause_auction' : 'resume_auction')}>
-              {live ? 'Pause bidding' : 'Resume bidding'}
-            </button>
-            <button type="button" className={styles.secondaryButton} disabled={pending}
-              onClick={() => runAction('dissolve_auction')}>Dissolve auction</button>
-          </div>
         )}
       </LiveLot>}
     </section>

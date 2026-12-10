@@ -141,7 +141,7 @@ export default function AuctionDetailPage() {
                   <StartAuctionButton key={id} id={id} onStarted={updateAuctionStatus} />
                 )}
                 {['live', 'paused', 'completed', 'dissolved'].includes(auction.status) && (
-                  <OrganiserLiveAuction key={id} id={id} formatMoney={rupees.format} onStatus={updateAuctionStatus} />
+                  <OrganiserLiveAuction key={id} id={id} status={auction.status} formatMoney={rupees.format} onStatus={updateAuctionStatus} />
                 )}
               </div>
             ) : section === 'Teams' ? (

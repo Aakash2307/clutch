@@ -1,6 +1,6 @@
 # Pause, resume, or dissolve bidding
 
-In a live auction's **Overview**, the organiser can pause bidding. Supabase freezes the current lot countdown and rejects bids during the pause. **Resume bidding** continues from the remaining time. The captain dashboards show that bidding is paused.
+The organiser's **Overview** shows a **Bidding controls** bar above the live board. **Pause bidding** freezes the current lot countdown and rejects bids during the pause. **Resume bidding** continues from the remaining time. The captain dashboards show that bidding is paused.
 
 **Dissolve auction** permanently closes a live or paused auction after confirmation. The active lot closes without a sale. Completed sales, squads, team balances, and recorded bids are preserved. Captains see the auction's dissolved status and can no longer bid.
 
