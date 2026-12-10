@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import AuctionTeams from './AuctionTeams.jsx'
 import AuctionPlayers from './AuctionPlayers.jsx'
+import AuctionSettingsForm from './AuctionSettingsForm.jsx'
 import styles from './AuctionDetailPage.module.css'
 
 const sections = ['Overview', 'Teams', 'Players']
@@ -15,9 +16,10 @@ const createdDate = new Intl.DateTimeFormat('en-IN', { dateStyle: 'long' })
 
 export default function AuctionDetailPage() {
   const { id } = useParams()
-  const [searchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const section = sections.find(label => label.toLowerCase() === searchParams.get('section')) ?? 'Overview'
   const [result, setResult] = useState(null)
+  const [savedId, setSavedId] = useState(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -42,6 +44,13 @@ export default function AuctionDetailPage() {
 
   const current = result?.id === id ? result : null
   const auction = current?.data
+  const editing = section === 'Overview' && auction?.status === 'draft' && searchParams.get('edit') === 'settings'
+
+  function saveSettings(data) {
+    setResult({ id, data, error: null })
+    setSavedId(id)
+    setSearchParams({}, { replace: true })
+  }
 
   return (
     <div className={styles.page}>
@@ -68,7 +77,12 @@ export default function AuctionDetailPage() {
                   <time dateTime={auction.created_at}>{createdDate.format(new Date(auction.created_at))}</time>
                 </p>
               </div>
-              <span className={styles.status}>{auction.status}</span>
+              <div className={styles.teamActions}>
+                <span className={styles.status}>{auction.status}</span>
+                {section === 'Overview' && auction.status === 'draft' && !editing && (
+                  <Link className={styles.secondaryButton} to="?edit=settings" onClick={() => setSavedId(null)}>Edit settings</Link>
+                )}
+              </div>
             </header>
 
             <nav className={styles.sections} aria-label="Auction sections">
@@ -83,7 +97,16 @@ export default function AuctionDetailPage() {
               ))}
             </nav>
 
-            {section === 'Overview' ? (
+            {section === 'Overview' && !editing && savedId === id && <p role="status">Auction settings saved.</p>}
+            {editing ? (
+              <AuctionSettingsForm
+                key={id}
+                auctionId={id}
+                auction={auction}
+                onSaved={saveSettings}
+                onCancel={() => setSearchParams({}, { replace: true })}
+              />
+            ) : section === 'Overview' ? (
               <div className={styles.settings}>
                 <section className={styles.card} aria-labelledby="bidding-settings">
                   <h2 id="bidding-settings">Bidding settings</h2>
