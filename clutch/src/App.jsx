@@ -9,15 +9,17 @@ import OrganiserAuthPage from './pages/OrganiserAuthPage.jsx'
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import CaptainJoinPage from './pages/CaptainJoinPage.jsx'
+import CaptainDashboardPage from './pages/CaptainDashboardPage.jsx'
 
 function App() {
   const [session, setSession] = useState(null)
   const [loading, setLoading] = useState(Boolean(supabase))
-  const { state } = useLocation()
+  const { pathname, state } = useLocation()
   const invitePath = typeof state?.invitePath === 'string' && /^\/join\/[0-9a-f]{64}$/.test(state.invitePath)
     ? state.invitePath
     : null
-  const authDestination = invitePath ?? '/dashboard'
+  const captainDashboard = state?.captainDashboard === true
+  const authDestination = invitePath ?? (captainDashboard ? '/captain' : '/dashboard')
 
   useEffect(() => {
     if (!supabase) return
@@ -35,19 +37,20 @@ function App() {
       <Route path="/" element={<LandingPage />} />
       <Route path="/join/:token" element={<CaptainJoinPage session={session} loading={loading} />} />
       <Route path="/login" element={
-        session ? <Navigate to={authDestination} replace /> : <OrganiserAuthPage key="login" loading={loading} invitePath={invitePath} />
+        session ? <Navigate to={authDestination} replace /> : <OrganiserAuthPage key="login" loading={loading} invitePath={invitePath} captainDashboard={captainDashboard} />
       } />
       <Route path="/signup" element={
-        session ? <Navigate to={authDestination} replace /> : <OrganiserAuthPage key="signup" loading={loading} invitePath={invitePath} signUp />
+        session ? <Navigate to={authDestination} replace /> : <OrganiserAuthPage key="signup" loading={loading} invitePath={invitePath} captainDashboard={captainDashboard} signUp />
       } />
       <Route path="/verify-email" element={
-        session ? <Navigate to={authDestination} replace /> : <VerifyEmailPage loading={loading} invitePath={invitePath} />
+        session ? <Navigate to={authDestination} replace /> : <VerifyEmailPage loading={loading} invitePath={invitePath} captainDashboard={captainDashboard} />
       } />
       <Route element={
         loading ? <main><p role="status">Checking your session…</p></main> :
-          session ? <Outlet /> : <Navigate to="/login" replace />
+          session ? <Outlet /> : <Navigate to="/login" state={{ captainDashboard: pathname.toLowerCase().replace(/\/$/, '') === '/captain' }} replace />
       }>
         <Route path="/dashboard" element={<DashboardPage key={session?.user.id} email={session?.user.email} />} />
+        <Route path="/captain" element={<CaptainDashboardPage key={session?.user.id} email={session?.user.email} />} />
         <Route path="/auctions/new" element={<CreateAuctionPage />} />
         <Route path="/auctions/:id" element={<AuctionDetailPage key={session?.user.id} />} />
       </Route>

@@ -6,7 +6,10 @@ function LandingPage() {
     <div className={styles.page}>
       <header className={styles.header}>
         <span className={styles.logo}>CLUTCH</span>
-        <Link to="/login">Organiser Login</Link>
+        <nav className={styles.accountLinks} aria-label="Account navigation">
+          <Link to="/login">Organiser Login</Link>
+          <Link to="/captain">Captain Dashboard</Link>
+        </nav>
       </header>
 
       <main>

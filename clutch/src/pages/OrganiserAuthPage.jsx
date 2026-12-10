@@ -3,10 +3,13 @@ import { Link, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import styles from './OrganiserPage.module.css'
 
-export default function OrganiserAuthPage({ loading, invitePath, signUp = false }) {
+export default function OrganiserAuthPage({ loading, invitePath, captainDashboard, signUp = false }) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
+  const isCaptain = Boolean(invitePath || captainDashboard)
+  const signupLabel = isCaptain ? 'Create a captain account' : 'Create an organiser account'
+  const authState = { invitePath, captainDashboard }
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -31,7 +34,7 @@ export default function OrganiserAuthPage({ loading, invitePath, signUp = false 
       if (authError) {
         setError(authError.message)
       } else if (signUp && !data.session) {
-        navigate('/verify-email', { state: { email: credentials.email, codeRequested: true, invitePath } })
+        navigate('/verify-email', { state: { ...authState, email: credentials.email, codeRequested: true } })
       }
     } catch {
       setError(signUp ? 'Unable to create an account. Please try again.' : 'Unable to sign in. Please try again.')
@@ -43,7 +46,7 @@ export default function OrganiserAuthPage({ loading, invitePath, signUp = false 
   return (
     <main className={styles.panel}>
       <Link to={invitePath ?? '/'}>{invitePath ? 'Back to invitation' : 'Back to home'}</Link>
-      <h1>{invitePath ? (signUp ? 'Create a captain account' : 'Captain login') : (signUp ? 'Create an organiser account' : 'Organiser login')}</h1>
+      <h1>{signUp ? signupLabel : isCaptain ? 'Captain login' : 'Organiser login'}</h1>
       {loading && <p role="status">Checking your session…</p>}
       {!loading && (
         <form className={styles.form} onSubmit={handleSubmit}>
@@ -66,11 +69,11 @@ export default function OrganiserAuthPage({ loading, invitePath, signUp = false 
       )}
       <p className={styles.accountLink}>
         {signUp
-          ? <Link to="/login" state={{ invitePath }}>Sign in to an existing account</Link>
-          : <Link to="/signup" state={{ invitePath }}>{invitePath ? 'Create a captain account' : 'Create an organiser account'}</Link>}
+          ? <Link to="/login" state={authState}>Sign in to an existing account</Link>
+          : <Link to="/signup" state={authState}>{signupLabel}</Link>}
       </p>
       {!signUp && (
-        <p className={styles.accountLink}><Link to="/verify-email" state={{ invitePath }}>Confirm your email with a code</Link></p>
+        <p className={styles.accountLink}><Link to="/verify-email" state={authState}>Confirm your email with a code</Link></p>
       )}
     </main>
   )

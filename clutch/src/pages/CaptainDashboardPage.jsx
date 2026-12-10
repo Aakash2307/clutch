@@ -1,0 +1,110 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { supabase } from '../lib/supabase.js'
+import styles from './DashboardPage.module.css'
+
+const rupees = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0,
+})
+
+export default function CaptainDashboardPage({ email }) {
+  const [result, setResult] = useState(null)
+  const [request, setRequest] = useState(0)
+  const [signingOut, setSigningOut] = useState(false)
+  const [signOutError, setSignOutError] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadTeams() {
+      try {
+        const { data, error } = await supabase.rpc('get_captain_dashboard').abortSignal(controller.signal)
+        if (!controller.signal.aborted) setResult({ teams: data, error })
+      } catch {
+        if (!controller.signal.aborted) setResult({ error: true })
+      }
+    }
+
+    loadTeams()
+    return () => controller.abort()
+  }, [request])
+
+  async function signOut() {
+    setSigningOut(true)
+    setSignOutError('')
+    try {
+      const { error } = await supabase.auth.signOut({ scope: 'local' })
+      if (error) setSignOutError(error.message)
+    } catch {
+      setSignOutError('Could not sign out. Try again.')
+    } finally {
+      setSigningOut(false)
+    }
+  }
+
+  return (
+    <div className={styles.page}>
+      <header className={styles.topBar}>
+        <div className={`${styles.container} ${styles.topBarContent}`}>
+          <Link className={styles.wordmark} to="/">CLUTCH</Link>
+          <div className={styles.account}>
+            <span>{email}</span>
+            <button type="button" onClick={signOut} disabled={signingOut}>
+              {signingOut ? 'Signing out…' : 'Sign out'}
+            </button>
+          </div>
+        </div>
+      </header>
+      <main className={`${styles.container} ${styles.content}`}>
+        {signOutError && <p className={styles.error} role="alert">{signOutError}</p>}
+        <header className={styles.pageHeader}><h1>Captain dashboard</h1></header>
+        {!result && <p role="status">Loading your teams…</p>}
+        {result?.error && (
+          <section className={`${styles.auctions} ${styles.captainCard}`} aria-label="Loading error">
+            <p className={styles.error} role="alert">Could not load your teams.</p>
+            <button type="button" onClick={() => {
+              setResult(null)
+              setRequest(value => value + 1)
+            }}>Try again</button>
+          </section>
+        )}
+        {result?.teams?.length === 0 && (
+          <section className={`${styles.auctions} ${styles.captainCard}`} aria-label="Team assignments">
+            <h2>No teams assigned</h2>
+            <p>Open a captain invitation from your organiser to join a team.</p>
+          </section>
+        )}
+        <div className={styles.captainTeams}>
+          {result?.teams?.map(team => (
+            <section className={`${styles.auctions} ${styles.captainCard}`} key={team.team_id} aria-labelledby={`team-${team.team_id}`}>
+              <div className={styles.captainTeamHeader}>
+                <div>
+                  <h2 id={`team-${team.team_id}`}>{team.team_name}</h2>
+                  <p>{team.auction_name} <span className={styles.status} data-status={team.auction_status}>{team.auction_status}</span></p>
+                </div>
+                <dl className={styles.captainPurse}>
+                  <dt>Remaining purse</dt>
+                  <dd>{rupees.format(team.purse_remaining)}</dd>
+                </dl>
+              </div>
+              <h3>Squad</h3>
+              {team.squad.length === 0 && <p>No players in your squad yet.</p>}
+              {team.squad.length > 0 && (
+                <ul className={styles.auctionList}>
+                  {team.squad.map(player => (
+                    <li className={styles.squadRow} key={player.id}>
+                      <strong>{player.name}</strong>
+                      <span>{player.role}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))}
+        </div>
+      </main>
+    </div>
+  )
+}

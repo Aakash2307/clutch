@@ -30,7 +30,10 @@ function AcceptInvitation({ token, email, teamName }) {
     <>
       <p>Signed in as {email}.</p>
       {accepted ? (
-        <p role="status">Invitation accepted. You are now the captain of {teamName}.</p>
+        <>
+          <p role="status">Invitation accepted. You are now the captain of {teamName}.</p>
+          <Link className={styles.teamPrimary} to="/captain">Open captain dashboard</Link>
+        </>
       ) : (
         <button className={styles.teamPrimary} type="button" onClick={accept} disabled={busy}>
           {busy ? 'Accepting invitation…' : 'Accept invitation'}
