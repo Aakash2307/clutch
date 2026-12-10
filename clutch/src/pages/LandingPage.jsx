@@ -16,7 +16,7 @@ function LandingPage() {
             CLUTCH lets any tournament organiser set up teams and players,
             invite captains, and conduct a live bidding auction from the browser.
           </p>
-          <Link to="/login" className={styles.button}>
+          <Link to="/signup" className={styles.button}>
             Get started
           </Link>
         </section>
