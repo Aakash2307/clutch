@@ -12,6 +12,9 @@ export default function AuctionTeams({ auctionId, auction, formatMoney }) {
   const [editing, setEditing] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [assignments, setAssignments] = useState(null)
+  const [assignmentError, setAssignmentError] = useState(false)
+  const [assignmentRequest, setAssignmentRequest] = useState(0)
   const nameInput = useRef(null)
   const atLimit = teams?.length >= auction.team_count
 
@@ -38,6 +41,38 @@ export default function AuctionTeams({ auctionId, auction, formatMoney }) {
     loadTeams()
     return () => controller.abort()
   }, [auctionId, retry])
+
+  useEffect(() => {
+    function refreshAssignments() {
+      setAssignmentRequest(request => request + 1)
+    }
+
+    window.addEventListener('focus', refreshAssignments)
+    return () => window.removeEventListener('focus', refreshAssignments)
+  }, [])
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadAssignments() {
+      try {
+        const { data, error } = await supabase.rpc('get_auction_captain_assignments', { auction_id: auctionId })
+          .abortSignal(controller.signal)
+        if (!controller.signal.aborted) {
+          setAssignments(error ? null : new Map(data.map(row => [row.team_id, row.captain_email])))
+          setAssignmentError(Boolean(error))
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setAssignments(null)
+          setAssignmentError(true)
+        }
+      }
+    }
+
+    loadAssignments()
+    return () => controller.abort()
+  }, [auctionId, assignmentRequest])
 
   async function saveTeam(event) {
     event.preventDefault()
@@ -111,28 +146,48 @@ export default function AuctionTeams({ auctionId, auction, formatMoney }) {
           </>
         )}
         {teams?.length === 0 && <p className={styles.teamCount}>No teams yet.</p>}
+        {teams?.length > 0 && (
+          <div className={styles.captainStatusBar}>
+            {assignmentError && <span role="alert">Could not load captain status.</span>}
+            {!assignments && !assignmentError && <span role="status">Checking captain status…</span>}
+            <button className={styles.secondaryButton} type="button" onClick={() => {
+              setAssignmentError(false)
+              setAssignments(null)
+              setAssignmentRequest(request => request + 1)
+            }}>Refresh captain status</button>
+          </div>
+        )}
         {!editing && error && <p className={styles.teamError} role="alert">{error}</p>}
         {teams?.length > 0 && (
           <ul className={styles.teamList}>
-            {teams.map(team => (
-              <li key={team.id}>
-                <div className={styles.teamIdentity}>
-                  <strong>{team.name}</strong>
-                  {team.captain_name && <span>Captain: {team.captain_name}</span>}
-                  <span>{formatMoney(team.purse_remaining)} remaining</span>
-                </div>
-                <div className={styles.teamActions}>
-                  <button className={styles.secondaryButton} type="button" disabled={busy} onClick={() => {
-                    setError('')
-                    setEditing(team)
-                  }}>Edit team</button>
-                  {auction.status === 'draft' && (
-                    <button className={styles.secondaryButton} type="button" disabled={busy} onClick={() => removeTeam(team)}>Delete</button>
-                  )}
-                </div>
-                <CaptainInvite teamId={team.id} disabled={busy} />
-              </li>
-            ))}
+            {teams.map(team => {
+              const joined = assignments?.has(team.id)
+              const captainEmail = assignments?.get(team.id)
+              return (
+                <li key={team.id}>
+                  <div className={styles.teamIdentity}>
+                    <strong>{team.name}</strong>
+                    {team.captain_name && <span>Captain: {team.captain_name}</span>}
+                    <span>{formatMoney(team.purse_remaining)} remaining</span>
+                    {assignments && (
+                      <span className={joined ? styles.captainJoined : undefined}>
+                        {joined ? (captainEmail ? `Captain joined · ${captainEmail}` : 'Captain joined') : 'Captain has not joined'}
+                      </span>
+                    )}
+                  </div>
+                  <div className={styles.teamActions}>
+                    <button className={styles.secondaryButton} type="button" disabled={busy} onClick={() => {
+                      setError('')
+                      setEditing(team)
+                    }}>Edit team</button>
+                    {auction.status === 'draft' && (
+                      <button className={styles.secondaryButton} type="button" disabled={busy} onClick={() => removeTeam(team)}>Delete</button>
+                    )}
+                  </div>
+                  {!joined && <CaptainInvite teamId={team.id} disabled={busy} />}
+                </li>
+              )
+            })}
           </ul>
         )}
       </section>

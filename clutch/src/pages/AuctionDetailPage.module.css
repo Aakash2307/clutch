@@ -126,6 +126,22 @@
   overflow-wrap: anywhere;
 }
 
+.captainStatusBar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.teamIdentity .captainJoined {
+  color: #9be3b1;
+  font-weight: 600;
+}
+
 .teamActions {
   display: flex;
   flex-wrap: wrap;
