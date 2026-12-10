@@ -4,7 +4,7 @@ import { playerRoles as roles } from '../lib/playerRoles.js'
 import ShareInvite from './ShareInvite.jsx'
 import styles from './AuctionDetailPage.module.css'
 
-const columns = 'id, name, role, notes, registration_request_id'
+const columns = 'id, name, role, notes, registration_request_id, jersey_number'
 
 export default function AuctionPlayers({ auctionId, auctionStatus }) {
   const [players, setPlayers] = useState(null)
@@ -141,6 +141,7 @@ export default function AuctionPlayers({ auctionId, auctionStatus }) {
                 <div className={styles.teamIdentity}>
                   <strong>{player.name}</strong>
                   <span>{roles[player.role]}</span>
+                  {player.jersey_number && <span>Jersey #{player.jersey_number}</span>}
                   {player.registration_request_id && <span>Self-registered</span>}
                   {player.notes && <span>{player.notes}</span>}
                 </div>

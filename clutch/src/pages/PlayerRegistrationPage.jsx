@@ -29,6 +29,7 @@ function RegistrationForm({ token }) {
         player_name: name,
         player_role: form.get('role'),
         request_id: requestId.current,
+        player_jersey_number: form.get('jersey_number').trim() || null,
       })
       if (error) setError(error.message)
       else setSubmitted(true)
@@ -52,6 +53,10 @@ function RegistrationForm({ token }) {
             {Object.entries(playerRoles).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </div>
+        <label>
+          Jersey number (optional)
+          <input name="jersey_number" inputMode="numeric" pattern="[0-9]{1,3}" maxLength={3} title="Enter one to three digits" />
+        </label>
         <div><button className={styles.teamPrimary} type="submit">{pending ? 'Submitting…' : 'Register as player'}</button></div>
       </fieldset>
       {error && <p className={styles.teamError} role="alert">{error}</p>}
