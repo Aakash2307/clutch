@@ -14,18 +14,18 @@ export function AuctionPhotoField({ label, disabled, onChange }) {
   )
 }
 
-export default function AuctionPhoto({ path, alt }) {
+export default function AuctionPhoto({ path, alt, className, size = 56, expiresIn = 300 }) {
   const [signedUrl, setSignedUrl] = useState(null)
 
   useEffect(() => {
     if (!path) return
     let cancelled = false
-    supabase.storage.from(photoBucket).createSignedUrl(path, 300).then(({ data }) => {
+    supabase.storage.from(photoBucket).createSignedUrl(path, expiresIn).then(({ data }) => {
       if (!cancelled && data?.signedUrl) setSignedUrl({ path, url: data.signedUrl })
     }).catch(() => {})
     return () => { cancelled = true }
-  }, [path])
+  }, [path, expiresIn])
 
   if (!path || signedUrl?.path !== path) return null
-  return <img className={styles.avatar} src={signedUrl.url} alt={alt} width="56" height="56" />
+  return <img className={className ?? styles.avatar} src={signedUrl.url} alt={alt} width={size} height={size} />
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { playerRoles } from '../lib/playerRoles.js'
+import AuctionPhoto from '../components/AuctionPhoto.jsx'
 import styles from './LiveLot.module.css'
 
 function LotClock({ closesAt, serverNow }) {
@@ -62,8 +63,11 @@ export default function LiveLot({ snapshot, formatMoney, children }) {
 
         {player ? (
           <div className={styles.player} key={player.id}>
-            <p className={styles.role}>{roleLine(player)}</p>
-            <p className={styles.name}>{player.name}</p>
+            <AuctionPhoto path={player.photo_path} alt={`Photo of ${player.name}`} className={styles.portrait} size={144} expiresIn={60} />
+            <div className={styles.playerText}>
+              <p className={styles.role}>{roleLine(player)}</p>
+              <p className={styles.name}>{player.name}</p>
+            </div>
           </div>
         ) : (
           <p className={styles.idle}>

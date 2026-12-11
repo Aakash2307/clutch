@@ -46,8 +46,24 @@
 }
 
 .player {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.65rem, 3vw, 1.5rem);
   margin-top: 1rem;
   animation: slideIn 450ms var(--ease-out) both;
+}
+
+.playerText {
+  min-width: 0;
+}
+
+.portrait {
+  width: clamp(4.5rem, 12vw, 9rem);
+  height: clamp(4.5rem, 12vw, 9rem);
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
 }
 
 .role,

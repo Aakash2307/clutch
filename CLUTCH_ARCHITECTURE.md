@@ -76,7 +76,7 @@ Row Level Security protects auction, team, player, captain assignment, bid, and 
 
 Captain and player links have a seven-day lifetime. The captain link can be redeemed once. The player link can accept multiple submissions until the auction starts. Replacing a link invalidates the previous token. Spectator links are read-only and remain valid until replaced or the auction is deleted. Raw tokens are returned to the organiser when a link is generated. The database stores SHA-256 hashes.
 
-The private `auction-profile-photos` bucket accepts JPEG, PNG, or WebP up to 5,242,880 bytes per file. Invitation-scoped upload reservations authorize a specific object path. The organiser can request short-lived signed URLs for saved photos. Spectator responses omit photo paths. The completed spectator endpoint also omits sale prices and purses. The live spectator feed can display bid amounts.
+The private `auction-profile-photos` bucket accepts JPEG, PNG, or WebP up to 5,242,880 bytes per file. Invitation-scoped upload reservations authorize a specific object path. The organiser can request short-lived signed URLs for saved photos. Captain and spectator live boards can sign the active player's opaque photo path. The spectator policy permits signing that object and blocks bucket listing. The completed spectator endpoint omits photo paths, sale prices, and purses. The live spectator feed can display bid amounts.
 
 ## Auction engine
 
@@ -106,7 +106,7 @@ The live screens poll Supabase. Organiser and captain reads can advance an expir
 ## Supabase setup
 
 1. Create or select a Supabase project. In its **Connect** panel, get the project URL and publishable key.
-2. For a new database, apply [migrations 0001–0028](supabase/migrations/) in ascending order through the Supabase SQL Editor. Run each file as a complete query. For an existing database, apply only pending migrations. If you have already applied 0027, avoid applying 0025 afterward, as 0025 defines the earlier spectator function.
+2. For a new database, apply [migrations 0001–0029](supabase/migrations/) in ascending order through the Supabase SQL Editor. Run each file as a complete query. For an existing database, apply only pending migrations. If you have already applied 0027, avoid applying 0025 afterward, as 0025 defines the earlier spectator function.
 3. In Authentication, enable the email provider and allow sign-ups if organisers and captains will self-register. If confirmation is enabled, include `{{ .Token }}` in the **Confirm sign up** template so people can enter the code in CLUTCH. See [email confirmation setup](clutch/feature-notes/email-confirmation-code.md).
 4. In **Authentication → URL Configuration**, set the production Site URL to `https://clutch-984.pages.dev` and allow `https://clutch-984.pages.dev/login` for confirmation links. For local email-link testing, also allow the exact local login URL, such as `http://localhost:5174/login`. Supabase's built-in mailer is limited to project-team addresses. Configure custom SMTP for public sign-ups that require email confirmation. [Supabase email delivery](https://supabase.com/docs/guides/auth/auth-smtp)
 5. Next to [package.json](clutch/package.json), copy `.env.example` to `.env.local` and fill in these variables. Rebuild whenever the project URL or key changes.
@@ -127,7 +127,7 @@ Vite embeds these browser settings in the output. Use the publishable key for th
 | `0012–0014` | Player registration, Ready-state registration, and jerseys |
 | `0015–0019` | Lifecycle, active player, bids, two-captain opening, and captain management |
 | `0020–0024` | Timed lots, dissolution, countdown reset, restarts, and spectator links |
-| `0025–0028` | Spectator auction table, private uploads, role-aware final results, and permanent completed-auction deletion |
+| `0025–0029` | Spectator auction table, private uploads, role-aware final results, completed-auction deletion, and live player photos |
 
 ## Build and deploy
 
