@@ -1,43 +1,54 @@
-import { useEffect, useState } from 'react'
 import { playerRoles } from '../lib/playerRoles.js'
 import AuctionPhoto from '../components/AuctionPhoto.jsx'
+import { useLotPhase } from '../lib/lotClock.js'
 import styles from './LiveLot.module.css'
 
-function LotClock({ closesAt, serverNow }) {
-  const [state, setState] = useState(null)
+const phaseLabels = {
+  open: 'Bidding open',
+  warning: 'Going once',
+  final: 'Final call',
+  closing: 'Going… gone',
+}
 
-  useEffect(() => {
-    if (!closesAt || !serverNow) return
-    const received = Date.now()
-    const duration = Date.parse(closesAt) - Date.parse(serverNow)
-    const update = () => {
-      const left = Math.max(0, duration - (Date.now() - received))
-      setState({ seconds: Math.ceil(left / 1000), left, duration })
-    }
-    update()
-    const interval = window.setInterval(update, 200)
-    return () => window.clearInterval(interval)
-  }, [closesAt, serverNow])
-
-  if (!closesAt || !state) return null
-  const { seconds, left, duration } = state
-  const finalCall = seconds <= 5
-  const shown = seconds === 0 ? 0 : finalCall ? seconds : seconds - 5
-  const fraction = finalCall
-    ? Math.min(1, left / 5000)
-    : Math.min(1, Math.max(0, (left - 5000) / Math.max(1, duration - 5000)))
-
+function LotClock({ clock }) {
+  if (!clock || clock.phase === 'intro') return null
   return (
-    <div className={styles.clock} data-final={finalCall}>
+    <div className={styles.clock} data-phase={clock.phase}>
       <div className={styles.clockText}>
-        <span>{seconds === 0 ? 'Closing lot' : finalCall ? 'Final call' : 'Bidding closes in'}</span>
-        <strong key={finalCall ? shown : undefined}>{String(shown).padStart(2, '0')}<small>s</small></strong>
+        <span>{phaseLabels[clock.phase]}</span>
+        <strong key={clock.phase === 'open' ? undefined : clock.seconds}>{String(clock.seconds).padStart(2, '0')}<small>s</small></strong>
       </div>
       <div className={styles.clockBar} aria-hidden="true">
-        <span style={{ transform: `scaleX(${fraction})` }} />
+        <span style={{ transform: `scaleX(${clock.fraction})` }} />
       </div>
     </div>
   )
+}
+
+function Intro({ clock, basePrice, formatMoney }) {
+  const radius = 34
+  const circumference = 2 * Math.PI * radius
+  return (
+    <div className={styles.intro} role="status">
+      <div className={styles.introText}>
+        <span className={styles.introKicker}>Coming up · base price</span>
+        <strong>{basePrice != null ? formatMoney(basePrice) : '—'}</strong>
+        <span>Bidding opens in {clock.seconds}s</span>
+      </div>
+      <svg className={styles.ring} viewBox="0 0 80 80" aria-hidden="true">
+        <circle cx="40" cy="40" r={radius} className={styles.ringTrack} />
+        <circle cx="40" cy="40" r={radius} className={styles.ringFill}
+          strokeDasharray={circumference} strokeDashoffset={circumference * (1 - clock.fraction)} />
+        <text x="40" y="40" dominantBaseline="central" textAnchor="middle" key={clock.seconds}>{clock.seconds}</text>
+      </svg>
+    </div>
+  )
+}
+
+function Warning({ clock }) {
+  if (!clock || !['warning', 'final', 'closing'].includes(clock.phase)) return null
+  const text = clock.phase === 'warning' ? '15 seconds — going once' : clock.phase === 'final' ? 'Final call — going twice' : 'Going… gone'
+  return <p className={styles.warning} data-phase={clock.phase} key={clock.phase} role="status">{text}</p>
 }
 
 function roleLine(player) {
@@ -49,16 +60,18 @@ export default function LiveLot({ snapshot, formatMoney, children }) {
   const status = snapshot.auction_status
   const dissolved = status === 'dissolved'
   const live = status === 'live'
+  const clock = useLotPhase(snapshot)
+  const intro = clock?.phase === 'intro'
 
   return (
-    <div className={styles.board} data-status={status}>
+    <div className={styles.board} data-status={status} data-phase={clock?.phase}>
       <div className={styles.current}>
         <div className={styles.header}>
           <span className={styles.tag}>
             {live && player && <i aria-hidden="true" />}
-            {player ? (live ? 'On the block' : status === 'paused' ? 'Paused' : 'Current player') : 'Auction floor'}
+            {player ? (live ? (intro ? 'Coming up' : 'On the block') : status === 'paused' ? 'Paused' : 'Current player') : 'Auction floor'}
           </span>
-          {player && live && <LotClock closesAt={snapshot.lot_closes_at} serverNow={snapshot.server_now} />}
+          {player && live && <LotClock clock={clock} />}
         </div>
 
         {player ? (
@@ -75,11 +88,13 @@ export default function LiveLot({ snapshot, formatMoney, children }) {
           </p>
         )}
 
-        {player && (
+        {intro && <Intro clock={clock} basePrice={snapshot.base_price} formatMoney={formatMoney} />}
+        <Warning clock={clock} />
+        {player && !intro && (
           <div className={styles.bid} aria-live="polite">
             {snapshot.highest_bid == null ? (
               <>
-                <span>Opening</span>
+                <span>{snapshot.base_price != null ? `Base price ${formatMoney(snapshot.base_price)}` : 'Opening'}</span>
                 <strong className={styles.noBid}>No bids yet</strong>
               </>
             ) : (

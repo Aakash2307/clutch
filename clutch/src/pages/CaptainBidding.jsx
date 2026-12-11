@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase.js'
 import styles from './DashboardPage.module.css'
 import LiveLot from './LiveLot.jsx'
+import { useLotPhase } from '../lib/lotClock.js'
 import controls from './CustomBid.module.css'
 
 export default function CaptainBidding({ team, formatMoney, refresh }) {
@@ -13,6 +14,8 @@ export default function CaptainBidding({ team, formatMoney, refresh }) {
   const live = team.auction_status === 'live'
   const completed = team.auction_status === 'completed'
   const dissolved = team.auction_status === 'dissolved'
+  const clock = useLotPhase(team)
+  const intro = clock?.phase === 'intro'
 
   useEffect(() => {
     if (!live || !ready || player) return
@@ -66,7 +69,8 @@ export default function CaptainBidding({ team, formatMoney, refresh }) {
       <LiveLot snapshot={team} formatMoney={formatMoney}>
       {!live ? (team.auction_status === 'paused' && <p>Bidding is paused by the organiser.</p>) : player ? (
         <>
-          {team.team_is_leading ? <p className={styles.leading}>Your team has the highest bid.</p> :
+          {intro ? <p className={styles.leading}>Get your paddle ready. Bidding opens in {clock.seconds}s at {formatMoney(team.next_bid)}.</p> :
+            team.team_is_leading ? <p className={styles.leading}>Your team has the highest bid.</p> :
             team.next_bid > team.purse_remaining ? <p>The minimum bid is above your remaining purse.</p> : (
               <div className={controls.actions}>
                 <button className={styles.bidButton} type="button" disabled={busy} onClick={() => placeBid(team.next_bid)}>

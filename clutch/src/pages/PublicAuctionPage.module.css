@@ -132,6 +132,7 @@
 
 .stage {
   display: grid;
+  align-items: start;
   gap: 1rem;
   margin-bottom: 1.5rem;
 }
@@ -140,8 +141,7 @@
   grid-template-columns: minmax(0, 2.2fr) minmax(17rem, 1fr);
 }
 
-.panel,
-.tableWrap {
+.panel {
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   background: var(--color-surface);
@@ -235,204 +235,9 @@
   to { opacity: 1; transform: none; }
 }
 
-/* Auction table */
-
-.scroll {
-  overflow-x: auto;
-}
-
-.table {
-  width: 100%;
-  min-width: 46rem;
-  border-collapse: collapse;
-}
-
-.table thead th {
-  padding: 0.7rem 1rem;
-  background: var(--color-bg);
-  color: var(--color-text-muted);
-  font-family: var(--font-display);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-align: left;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.table tbody tr {
-  border-top: 1px solid var(--color-border);
-  animation: rowIn 450ms var(--ease-out) both;
-  transition: background-color 300ms;
-}
-
-.table tbody tr:hover {
-  background: var(--color-surface-raised);
-}
-
-.table tbody tr[data-leading] {
-  background: rgb(var(--color-accent-rgb) / 0.08);
-  box-shadow: inset 4px 0 0 var(--color-accent);
-}
-
-.table td,
-.table tbody th {
-  padding: 0.85rem 1rem;
-  vertical-align: middle;
-  text-align: left;
-  font-weight: 400;
-}
-
-.table .num {
-  text-align: right;
-  white-space: nowrap;
-}
-
-.rank {
-  width: 3rem;
-  color: var(--color-text-muted);
-  font-family: var(--font-display);
-  font-weight: 700;
-}
-
-.teamCell {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 12rem;
-  font-weight: 600;
-}
-
-.badge {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 2.4rem;
-  height: 2.4rem;
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius);
-  background: var(--color-bg);
-  font-family: var(--font-display);
-  font-size: 0.95rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-tr[data-leading] .badge {
-  background: var(--color-accent);
-  border-color: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
-.leadTag {
-  display: inline-block;
-  margin-left: 0.5rem;
-  padding: 0 0.4rem;
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  border-radius: 2px;
-  font-family: var(--font-display);
-  font-size: 0.75rem;
-  font-style: normal;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  vertical-align: 2px;
-  animation: pulse 1.6s ease-in-out infinite;
-}
-
-.purse {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  font-weight: 700;
-  animation: purseFlash 1.2s ease-out;
-}
-
-.meter {
-  display: block;
-  width: 7rem;
-  height: 3px;
-  margin: 0.3rem 0 0 auto;
-  background: var(--color-border);
-}
-
-.meter span {
-  display: block;
-  height: 100%;
-  background: var(--color-text);
-  transform-origin: left;
-  transition: transform 600ms var(--ease-out);
-}
-
-.signings {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.signings li {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.15rem 0.5rem 0.15rem 0.2rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: var(--color-bg);
-  font-size: 0.82rem;
-  white-space: nowrap;
-  animation: rise 400ms var(--ease-out) both;
-}
-
-.signings b {
-  padding: 0 0.3rem;
-  background: var(--color-surface-raised);
-  color: var(--color-text-muted);
-  font-size: 0.68rem;
-  letter-spacing: 0.06em;
-}
-
-@keyframes rowIn {
-  from { opacity: 0; transform: translateX(-10px); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes purseFlash {
-  from { color: var(--color-accent); }
-  to { color: var(--color-text); }
-}
-
 @media (max-width: 62rem) {
   .stage[data-has-bids] {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 48rem) {
-  .table {
-    min-width: 0;
-  }
-
-  .table .extra {
-    display: none;
-  }
-
-  .teamCell {
-    min-width: 0;
-  }
-
-  .table td,
-  .table tbody th,
-  .table thead th {
-    padding-inline: 0.6rem;
-  }
-
-  .meter {
-    width: 4.5rem;
   }
 }
 

@@ -187,12 +187,23 @@
   transition: transform 200ms linear;
 }
 
-.clock[data-final='true'] .clockText strong {
+.clock[data-phase='warning'] .clockText strong {
+  color: var(--color-warning-text);
+  animation: tick 1s ease-out;
+}
+
+.clock[data-phase='warning'] .clockBar span {
+  background: var(--color-warning-text);
+}
+
+.clock[data-phase='final'] .clockText strong,
+.clock[data-phase='closing'] .clockText strong {
   color: var(--color-accent);
   animation: tick 1s ease-out;
 }
 
-.clock[data-final='true'] .clockBar span {
+.clock[data-phase='final'] .clockBar span,
+.clock[data-phase='closing'] .clockBar span {
   background: var(--color-accent);
 }
 
@@ -285,4 +296,117 @@
     border-left: 0;
     border-top: 1px solid var(--color-border);
   }
+}
+
+/* Lot intro: base price announced, bidding opens after the countdown */
+
+.intro {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  animation: rise 400ms var(--ease-out) both;
+}
+
+.introText {
+  display: grid;
+}
+
+.introText span {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+
+.introText .introKicker {
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.introText strong {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3rem);
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.ring {
+  flex: none;
+  width: 5.5rem;
+  height: 5.5rem;
+  transform: rotate(-90deg);
+}
+
+.ring circle {
+  fill: none;
+  stroke-width: 6;
+}
+
+.ringTrack {
+  stroke: var(--color-border);
+}
+
+.ringFill {
+  stroke: var(--color-accent);
+  transition: stroke-dashoffset 200ms linear;
+}
+
+.ring text {
+  fill: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+  transform: rotate(90deg);
+  transform-origin: 40px 40px;
+  animation: tick 600ms var(--ease-out);
+}
+
+/* 15-second and 5-second warnings */
+
+.warning {
+  margin: 1rem 0 0;
+  padding: 0.55rem 0.9rem;
+  border-left: 4px solid var(--color-warning-text);
+  background: rgb(240 201 106 / 0.1);
+  color: var(--color-warning-text);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  animation: warnIn 500ms var(--ease-out) both;
+}
+
+.warning[data-phase='final'],
+.warning[data-phase='closing'] {
+  border-color: var(--color-accent);
+  background: rgb(var(--color-accent-rgb) / 0.12);
+  color: var(--color-accent);
+  animation: warnIn 500ms var(--ease-out) both, blink 1s step-end infinite 500ms;
+}
+
+.board[data-phase='final'] .current {
+  border-top-color: var(--color-accent);
+  animation: edge 1s ease-in-out infinite;
+}
+
+@keyframes warnIn {
+  from { opacity: 0; transform: translateX(-12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes blink {
+  50% { opacity: 0.55; }
+}
+
+@keyframes edge {
+  50% { border-top-color: var(--color-border-strong); }
 }

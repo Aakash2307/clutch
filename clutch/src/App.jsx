@@ -7,6 +7,7 @@ import AuctionDetailPage from './pages/AuctionDetailPage.jsx'
 import LandingPage from './pages/LandingPage.jsx'
 import OrganiserAuthPage from './pages/OrganiserAuthPage.jsx'
 import VerifyEmailPage from './pages/VerifyEmailPage.jsx'
+import ResetPasswordPage from './pages/ResetPasswordPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 import CaptainJoinPage from './pages/CaptainJoinPage.jsx'
 import CaptainDashboardPage from './pages/CaptainDashboardPage.jsx'
@@ -51,6 +52,7 @@ function App() {
       <Route path="/verify-email" element={
         session ? <Navigate to={authDestination} replace /> : <VerifyEmailPage loading={loading} invitePath={invitePath} captainDashboard={captainDashboard} />
       } />
+      <Route path="/reset-password" element={<ResetPasswordPage loading={loading} session={session} invitePath={invitePath} captainDashboard={captainDashboard} />} />
       <Route element={
         loading ? <main><p role="status">Checking your session…</p></main> :
           session ? <Outlet /> : <Navigate to="/login" state={{ captainDashboard: /^\/captain(?:\/|$)/i.test(pathname) }} replace />

@@ -76,7 +76,10 @@ export default function OrganiserAuthPage({ loading, invitePath, captainDashboar
           : <Link to="/signup" state={authState}>{signupLabel}</Link>}
       </p>
       {!signUp && (
-        <p className={styles.accountLink}><Link to="/verify-email" state={authState}>Confirm your email with a code</Link></p>
+        <>
+          <p className={styles.accountLink}><Link to="/reset-password" state={authState}>Forgot password?</Link></p>
+          <p className={styles.accountLink}><Link to="/verify-email" state={authState}>Confirm your email with a code</Link></p>
+        </>
       )}
     </main>
     </div>
