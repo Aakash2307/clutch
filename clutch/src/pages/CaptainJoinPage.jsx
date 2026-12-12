@@ -4,30 +4,36 @@ import { supabase } from '../lib/supabase.js'
 import { uploadAuctionPhoto } from '../lib/auctionPhotos.js'
 import { AuctionPhotoField } from '../components/AuctionPhoto.jsx'
 import AppBar from '../components/AppBar.jsx'
-import styles from './AuctionDetailPage.module.css'
+import styles from './RegistrationPage.module.css'
 
 function AcceptInvitation({ token, email, teamName }) {
   const upload = useRef(null)
   const [photo, setPhoto] = useState(null)
   const [pending, setPending] = useState(null)
-  const [accepted, setAccepted] = useState(false)
+  const [accepted, setAccepted] = useState(null)
   const [error, setError] = useState('')
 
-  async function accept() {
+  async function accept(event) {
+    event.preventDefault()
     if (pending) return
+    const jersey = new FormData(event.currentTarget).get('jersey_number').trim()
+    if (!/^[0-9]{1,3}$/.test(jersey)) {
+      setError('Enter a jersey number with one to three digits.')
+      return
+    }
     setPending('accept')
     setError('')
     try {
-      const params = { token }
+      const params = { token, captain_jersey_number: jersey }
       if (photo) {
         upload.current = await uploadAuctionPhoto(photo, token, 'captain', upload.current)
         params.photo_path = upload.current.path
       }
-      const { error } = await supabase.rpc(photo ? 'redeem_captain_invite_with_photo' : 'redeem_captain_invite', params)
+      const { error } = await supabase.rpc('redeem_captain_invite', params)
       if (error) {
         setError(error.message)
       } else {
-        setAccepted(true)
+        setAccepted(jersey)
       }
     } catch (error) {
       setError(error.message || 'Could not accept the invitation. Try again.')
@@ -52,26 +58,37 @@ function AcceptInvitation({ token, email, teamName }) {
 
   return (
     <>
-      <p>Signed in as {email}.</p>
       {accepted ? (
-        <>
-          <p role="status">Invitation accepted. You are now the captain of {teamName}.</p>
-          <Link className={styles.teamPrimary} to="/captain">Open captain dashboard</Link>
-        </>
+        <div className={styles.receipt}>
+          <h2>Invitation accepted</h2>
+          <p role="status">You are now the captain of {teamName} · Jersey #{accepted}.</p>
+          {photo && <p className={styles.saved}>Image saved</p>}
+          <Link className={styles.submit} to="/captain">Open captain dashboard</Link>
+        </div>
       ) : (
-        <>
-          <AuctionPhotoField label="Captain photo" disabled={Boolean(pending)} onChange={setPhoto} />
-          <div className={styles.teamActions}>
-            <button className={styles.teamPrimary} type="button" onClick={accept} disabled={Boolean(pending)}>
+        <form className={styles.form} onSubmit={accept}>
+          <fieldset disabled={Boolean(pending)}>
+            <h2>Captain details</h2>
+            <p className={styles.account}>Signed in as <strong>{email}</strong>.</p>
+            <label>
+              Jersey number
+              <input name="jersey_number" inputMode="numeric" pattern="[0-9]{1,3}" maxLength={3}
+                aria-describedby="captain-jersey-help" required />
+              <span id="captain-jersey-help" className={styles.hint}>Required · 1–3 digits</span>
+            </label>
+            <div className={styles.photoUpload}>
+              <AuctionPhotoField label="Captain photo" onChange={setPhoto} />
+            </div>
+            <button className={styles.submit} type="submit">
               {pending === 'accept' ? 'Accepting invitation…' : 'Accept invitation'}
             </button>
-            <button className={styles.secondaryButton} type="button" onClick={switchAccount} disabled={Boolean(pending)}>
+            <button className={styles.secondary} type="button" onClick={switchAccount}>
               {pending === 'switch' ? 'Signing out…' : 'Use a different account'}
             </button>
-          </div>
-        </>
+          </fieldset>
+        </form>
       )}
-      {error && <p className={styles.teamError} role="alert">{error}</p>}
+      {error && <p className={styles.error} role="alert">{error}</p>}
     </>
   )
 }
@@ -109,19 +126,17 @@ export default function CaptainJoinPage({ session, loading }) {
   return (
     <div className={styles.page}>
       <AppBar label="Captain invite" />
-      <main className={`${styles.container} ${styles.content} ${styles.narrow}`}>
-        <header className={styles.auctionHeader}>
-          <div>
-            <h1>{invitation ? `Join ${invitation.team_name}` : 'Captain invitation'}</h1>
-            {invitation && <p>{invitation.auction_name}</p>}
-          </div>
+      <main className={styles.layout}>
+        <header className={styles.hero}>
+          <h1>{invitation ? `Join ${invitation.team_name}` : 'Captain invitation'}</h1>
+          {invitation && <p>{invitation.auction_name}</p>}
         </header>
         <section className={styles.card} aria-label="Invitation status">
           {unavailable && <p>This invitation is invalid, expired, or already used. Ask your organiser for a new link.</p>}
           {loadFailed && (
             <>
               <p role="alert">Could not check this invitation.</p>
-              {supabase && <button type="button" className={styles.secondaryButton} onClick={() => {
+              {supabase && <button type="button" className={styles.secondary} onClick={() => {
                 setResult(null)
                 setRetry(value => value + 1)
               }}>Try again</button>}
@@ -133,9 +148,9 @@ export default function CaptainJoinPage({ session, loading }) {
           ) : (
             <>
               <p>Sign in or create an account to continue with this invitation.</p>
-              <div className={styles.teamActions}>
-                <Link className={styles.teamPrimary} to="/login" state={{ invitePath }}>Sign in</Link>
-                <Link className={styles.secondaryButton} to="/signup" state={{ invitePath }}>Create account</Link>
+              <div className={styles.actions}>
+                <Link className={styles.submit} to="/login" state={{ invitePath }}>Sign in</Link>
+                <Link className={styles.secondary} to="/signup" state={{ invitePath }}>Create account</Link>
               </div>
             </>
           ))}

@@ -2,10 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { playerRoles } from '../lib/playerRoles.js'
 import { supabase } from '../lib/supabase.js'
-import { uploadAuctionPhoto } from '../lib/auctionPhotos.js'
-import { AuctionPhotoField } from '../components/AuctionPhoto.jsx'
+import { photoTypes, uploadAuctionPhoto, validateAuctionPhoto } from '../lib/auctionPhotos.js'
 import AppBar from '../components/AppBar.jsx'
-import styles from './AuctionDetailPage.module.css'
+import styles from './RegistrationPage.module.css'
 
 function newRegistrationId() {
   const bytes = crypto.getRandomValues(new Uint8Array(16))
@@ -19,17 +18,45 @@ function RegistrationForm({ token }) {
   const requestId = useRef(null)
   const upload = useRef(null)
   const [photo, setPhoto] = useState(null)
+  const [photoError, setPhotoError] = useState('')
   const [pending, setPending] = useState(false)
-  const [submitted, setSubmitted] = useState(false)
+  const [submitted, setSubmitted] = useState(null)
   const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (photo) return () => URL.revokeObjectURL(photo.preview)
+  }, [photo])
+
+  function selectPhoto(event) {
+    const file = event.target.files?.[0]
+    setPhotoError('')
+    if (!file) {
+      setPhoto(null)
+      return
+    }
+
+    try {
+      validateAuctionPhoto(file)
+      setPhoto({ file, preview: URL.createObjectURL(file) })
+    } catch (error) {
+      event.target.value = ''
+      setPhoto(null)
+      setPhotoError(error.message)
+    }
+  }
 
   async function submit(event) {
     event.preventDefault()
     if (pending || submitted) return
     const form = new FormData(event.currentTarget)
     const name = form.get('name').trim()
+    const jersey = form.get('jersey_number').trim()
     if (!name) {
       setError('Enter your name.')
+      return
+    }
+    if (!/^[0-9]{1,3}$/.test(jersey)) {
+      setError('Enter a jersey number with one to three digits.')
       return
     }
 
@@ -42,15 +69,15 @@ function RegistrationForm({ token }) {
         player_name: name,
         player_role: form.get('role'),
         request_id: requestId.current,
-        player_jersey_number: form.get('jersey_number').trim() || null,
+        player_jersey_number: jersey,
       }
       if (photo) {
-        upload.current = await uploadAuctionPhoto(photo, token, 'player', upload.current)
+        upload.current = await uploadAuctionPhoto(photo.file, token, 'player', upload.current)
         params.photo_path = upload.current.path
       }
       const { error } = await supabase.rpc(photo ? 'register_auction_player_with_photo' : 'register_auction_player', params)
       if (error) setError(error.message)
-      else setSubmitted(true)
+      else setSubmitted({ name, jersey })
     } catch (error) {
       setError(error.message || 'Could not submit your registration. Try again.')
     } finally {
@@ -58,27 +85,57 @@ function RegistrationForm({ token }) {
     }
   }
 
-  if (submitted) return <p role="status">Registration submitted. The organiser can now see you in the player list.</p>
+  if (submitted) return (
+    <div className={styles.receipt} role="status">
+      <h2>Registration submitted</h2>
+      <p><strong>{submitted.name}</strong> · Jersey #{submitted.jersey}</p>
+      <p>The organiser can now see you in the player list.</p>
+      {photo && (
+        <figure className={styles.preview}>
+          <img src={photo.preview} alt="Your saved player photo" />
+          <figcaption className={styles.saved}>Image saved</figcaption>
+        </figure>
+      )}
+    </div>
+  )
 
   return (
-    <form className={styles.teamForm} onSubmit={submit}>
+    <form className={styles.form} onSubmit={submit}>
       <fieldset disabled={pending}>
-        <label>Your name<input name="name" autoComplete="name" maxLength={120} required /></label>
-        <div>
-          <label htmlFor="registration-role">Cricket role</label>
-          <select id="registration-role" name="role" defaultValue="" required>
-            <option value="" disabled>Choose a role</option>
-            {Object.entries(playerRoles).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
+        <h2>Player details</h2>
+        <label>Full name<input name="name" autoComplete="name" maxLength={120} placeholder="Enter your name" required /></label>
+        <div className={styles.fieldRow}>
+          <label>
+            Cricket role
+            <select name="role" defaultValue="" required>
+              <option value="" disabled>Choose a role</option>
+              {Object.entries(playerRoles).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          <label>
+            Jersey number
+            <input name="jersey_number" inputMode="numeric" pattern="[0-9]{1,3}" maxLength={3}
+              aria-describedby="registration-jersey-help" required />
+            <span id="registration-jersey-help" className={styles.hint}>Required · 1–3 digits</span>
+          </label>
         </div>
-        <label>
-          Jersey number (optional)
-          <input name="jersey_number" inputMode="numeric" pattern="[0-9]{1,3}" maxLength={3} title="Enter one to three digits" />
-        </label>
-        <AuctionPhotoField label="Player photo" onChange={setPhoto} />
-        <div><button className={styles.teamPrimary} type="submit">{pending ? 'Submitting…' : 'Register as player'}</button></div>
+        <div className={styles.photoUpload}>
+          <label>
+            Player photo (optional)
+            <input type="file" accept={photoTypes} onChange={selectPhoto} aria-describedby="registration-photo-help" />
+          </label>
+          <span id="registration-photo-help" className={styles.hint}>JPEG, PNG or WebP · up to 5 MB</span>
+          {photoError && <p className={styles.error} role="alert">{photoError}</p>}
+          {photo && (
+            <figure className={styles.preview}>
+              <img src={photo.preview} alt="Preview of your player photo" />
+              <figcaption role="status">Image selected. It will be saved with your registration.</figcaption>
+            </figure>
+          )}
+        </div>
+        <button className={styles.submit} type="submit">{pending ? 'Submitting…' : 'Register as player'}</button>
       </fieldset>
-      {error && <p className={styles.teamError} role="alert">{error}</p>}
+      {error && <p className={styles.error} role="alert">{error}</p>}
     </form>
   )
 }
@@ -112,9 +169,10 @@ export default function PlayerRegistrationPage() {
   return (
     <div className={styles.page}>
       <AppBar label="Player registration" />
-      <main className={`${styles.container} ${styles.content} ${styles.narrow}`}>
-        <header className={styles.auctionHeader}>
-          <div><h1>Player registration</h1>{current?.name && <p>{current.name}</p>}</div>
+      <main className={styles.layout}>
+        <header className={styles.hero}>
+          <h1>Player registration</h1>
+          {current?.name && <p>{current.name}</p>}
         </header>
         <section className={styles.card} aria-label="Register as a player">
           {(!validFormat || (current && !current.error && !current.name)) && (
@@ -123,7 +181,7 @@ export default function PlayerRegistrationPage() {
           {validFormat && (!supabase || current?.error) && (
             <>
               <p role="alert">Could not check the registration link.</p>
-              {supabase && <button className={styles.secondaryButton} type="button" onClick={() => {
+              {supabase && <button className={styles.submit} type="button" onClick={() => {
                 setResult(null)
                 setRequest(value => value + 1)
               }}>Try again</button>}

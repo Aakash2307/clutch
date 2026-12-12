@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import AppBar from '../components/AppBar.jsx'
+import EmailCodeInput from '../components/EmailCodeInput.jsx'
 import { supabase } from '../lib/supabase.js'
 import styles from './OrganiserPage.module.css'
 
@@ -89,10 +90,7 @@ export default function ResetPasswordPage({ loading, session, invitePath, captai
               {step === 'verify' && (
                 <>
                   <p role="status">If an account exists for {email}, check that inbox for a reset code.</p>
-                  <label>
-                    Reset code
-                    <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]+" required />
-                  </label>
+                  <EmailCodeInput label="Reset code" />
                   <button type="submit">Verify code</button>
                   <button className={styles.secondary} type="submit" value="resend" formNoValidate>Send a new code</button>
                   <button className={styles.secondary} type="button" onClick={changeEmail}>Change email</button>

@@ -153,7 +153,7 @@ export default function OrganiserLiveAuction({ id, status, formatMoney, onStatus
       {actionError && <p className={styles.teamError} role="alert">{actionError}</p>}
       {actionMessage && <p role="status">{actionMessage}</p>}
       {!snapshot && !error && <p role="status">Loading the live auction…</p>}
-      {snapshot && <LiveLot snapshot={snapshot} formatMoney={formatMoney}>
+      {snapshot && <LiveLot snapshot={snapshot} formatMoney={formatMoney} showNextPlayer>
         {live && !snapshot.current_player && (
           <p>Waiting for two ready captains. {snapshot.ready_count} ready.</p>
         )}

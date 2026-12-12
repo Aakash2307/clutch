@@ -77,7 +77,7 @@ function TeamTable({ team, index, squadSize, teamPurse, leading, leadingBid, jus
       <div className={styles.captain}>
         <Portrait path={team.captain_photo_path} name={team.captain_name || team.name} size="lg" />
         <div>
-          <span className={styles.captainTag}>Captain</span>
+          <span className={styles.captainTag}>Captain{team.captain_jersey_number != null && ` · #${team.captain_jersey_number}`}</span>
           <strong>{team.captain_name || 'To be confirmed'}</strong>
         </div>
       </div>

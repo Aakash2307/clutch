@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import AppBar from '../components/AppBar.jsx'
+import EmailCodeInput from '../components/EmailCodeInput.jsx'
 import styles from './OrganiserPage.module.css'
 
 export default function VerifyEmailPage({ loading, invitePath, captainDashboard }) {
@@ -62,10 +63,7 @@ export default function VerifyEmailPage({ loading, invitePath, captainDashboard 
               setCodeRequested(false)
             }} required />
           </label>
-          <label>
-            Confirmation code
-            <input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]+" required />
-          </label>
+          <EmailCodeInput key={email} label="Confirmation code" />
           <button type="submit">Verify code</button>
           <button type="submit" className={styles.secondary} value="resend" formNoValidate disabled={!email.trim()}>Send a new code</button>
         </fieldset>

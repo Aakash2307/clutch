@@ -50,12 +50,17 @@ export default function AuctionPlayers({ auctionId, auctionStatus }) {
     const fields = new FormData(form)
     const name = fields.get('name').trim()
     const role = fields.get('role')
+    const jerseyNumber = fields.get('jersey_number').trim()
     if (!name || !Object.hasOwn(roles, role)) {
       setFormError(!name ? 'Enter a player name.' : 'Choose a player role.')
       return
     }
+    if (!/^[0-9]{1,3}$/.test(jerseyNumber)) {
+      setFormError('Enter a jersey number with one to three digits.')
+      return
+    }
 
-    const values = { name, role, notes: fields.get('notes').trim() || null }
+    const values = { name, role, jersey_number: jerseyNumber, notes: fields.get('notes').trim() || null }
     setBusy(true)
     setFormError('')
     try {
@@ -143,7 +148,7 @@ export default function AuctionPlayers({ auctionId, auctionStatus }) {
                   <AuctionPhoto path={player.photo_path} alt={`Photo of ${player.name}`} />
                   <strong>{player.name}</strong>
                   <span>{roles[player.role]}</span>
-                  {player.jersey_number && <span>Jersey #{player.jersey_number}</span>}
+                  <span>{player.jersey_number ? `Jersey #${player.jersey_number}` : 'Jersey number missing'}</span>
                   {player.registration_request_id && <span>Self-registered</span>}
                   {player.notes && <span>{player.notes}</span>}
                 </div>
@@ -175,6 +180,11 @@ export default function AuctionPlayers({ auctionId, auctionStatus }) {
                 {Object.entries(roles).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
               </select>
             </div>
+            <label>
+              Jersey number
+              <input name="jersey_number" defaultValue={editing?.jersey_number ?? ''} inputMode="numeric"
+                pattern="[0-9]{1,3}" maxLength={3} required />
+            </label>
             <label>Notes (optional)<textarea name="notes" rows="3" defaultValue={editing?.notes ?? ''} /></label>
             <div className={styles.teamActions}>
               <button className={styles.teamPrimary} type="submit">{busy ? 'Working…' : editing ? 'Save changes' : 'Add player'}</button>

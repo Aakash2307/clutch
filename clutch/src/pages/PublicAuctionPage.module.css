@@ -2,6 +2,64 @@
   min-height: 100vh;
 }
 
+.page:fullscreen,
+.page[data-tv] {
+  background: var(--color-bg);
+}
+
+.page:fullscreen {
+  overflow: auto;
+}
+
+.tvButton {
+  min-height: 2.5rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tvButton:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.page[data-tv] .content {
+  width: min(100%, 130rem);
+  padding: clamp(0.75rem, 2vw, 2rem);
+}
+
+.page[data-tv] .scoreboard {
+  gap: 0.6rem 1rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.65rem;
+}
+
+.page[data-tv] .title h1 {
+  font-size: clamp(1.75rem, 4vw, 3.6rem);
+}
+
+.page[data-tv] .stats > div {
+  padding: 0.35rem clamp(0.4rem, 1.1vw, 1rem);
+}
+
+.page[data-tv] .stats dd {
+  font-size: clamp(1rem, 2.3vw, 1.55rem);
+}
+
+.page[data-tv] .stage[data-has-bids] {
+  grid-template-columns: minmax(0, 4fr) minmax(10rem, 1fr);
+}
+
+.page[data-tv] .ladder li {
+  gap: 0.4rem;
+  padding: 0.55rem 0.8rem;
+}
+
 .content {
   width: min(100%, 90rem);
   margin-inline: auto;
@@ -236,8 +294,20 @@
 }
 
 @media (max-width: 62rem) {
-  .stage[data-has-bids] {
+  .stage[data-has-bids],
+  .page[data-tv] .stage[data-has-bids] {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 34rem) {
+  .page[data-tv] .content {
+    padding-block: 0.5rem;
+  }
+
+  .page[data-tv] .scoreboard {
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.5rem;
   }
 }
 
@@ -249,5 +319,16 @@
   .stats > div {
     flex: 1;
     padding-inline: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onAir i,
+  .ladder li {
+    animation: none;
+  }
+
+  .ladderBar {
+    transition: none;
   }
 }

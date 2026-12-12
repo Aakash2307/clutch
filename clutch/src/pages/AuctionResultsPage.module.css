@@ -119,6 +119,63 @@
   font-style: normal;
 }
 
+.downloads {
+  margin-block: 1.5rem;
+}
+
+.downloads h2 {
+  margin: 0 0 0.65rem;
+}
+
+.downloadList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.downloadList li {
+  min-width: 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.downloadList h3 {
+  margin: 0 0 0.6rem;
+  overflow-wrap: anywhere;
+}
+
+.downloadActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.downloadActions button {
+  min-height: 2.75rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.downloadActions button:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.downloadActions button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .retry {
   margin-left: 0.5rem;
   padding: 0.3rem 0.75rem;

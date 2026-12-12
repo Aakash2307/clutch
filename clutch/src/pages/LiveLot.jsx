@@ -1,5 +1,6 @@
 import { playerRoles } from '../lib/playerRoles.js'
 import AuctionPhoto from '../components/AuctionPhoto.jsx'
+import { Portrait } from '../components/AuctionFloor.jsx'
 import { useLotPhase } from '../lib/lotClock.js'
 import styles from './LiveLot.module.css'
 
@@ -55,7 +56,75 @@ function roleLine(player) {
   return `${playerRoles[player.role] ?? player.role}${player.jersey_number ? ` · #${player.jersey_number}` : ''}`
 }
 
-export default function LiveLot({ snapshot, formatMoney, children }) {
+function PlayerReveal({ player }) {
+  const initials = player.name.trim().split(/\s+/).slice(0, 2).map(word => Array.from(word)[0]).join('')
+  const jersey = player.jersey_number
+
+  return (
+    <div className={styles.player}>
+      <div className={styles.revealCards}>
+        <div className={styles.photoCard}>
+          <span className={styles.initials} aria-hidden="true">{initials}</span>
+          <AuctionPhoto path={player.photo_path} alt={`Photo of ${player.name}`} className={styles.portrait} size={480} expiresIn={60} />
+          <div className={styles.playerText}>
+            <p className={styles.role}>{playerRoles[player.role] ?? player.role}</p>
+            <p className={styles.name}>{player.name}</p>
+          </div>
+        </div>
+        <div className={styles.jerseyCard} data-jersey={jersey ? 'assigned' : 'missing'}>
+          <span className={styles.jerseyLabel}>Jersey number</span>
+          <div className={styles.jerseyGraphic}>
+            <strong>{jersey || '—'}</strong>
+          </div>
+          {!jersey && <span className={styles.jerseyStatus}>Unassigned</span>}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function LastLot({ result, formatMoney }) {
+  const replay = result.status === 'sold' && result.final_bids?.length > 0
+  const endDelay = replay ? result.final_bids.length * 340 : 0
+
+  return (
+    <section className={styles.result} data-result={result.status} aria-label="Last lot">
+      <h3>{replay ? 'Final Paddle Replay' : 'Last lot'}</h3>
+      {replay && (
+        <ol className={styles.replayBids} aria-label="Final bids in order">
+          {result.final_bids.map((bid, index) => (
+            <li key={bid.id} data-winning={index === result.final_bids.length - 1}
+              style={{ '--replay-delay': `${index * 340}ms` }}>
+              <span>{bid.team}</span>
+              <strong>{formatMoney(bid.amount)}</strong>
+            </li>
+          ))}
+        </ol>
+      )}
+      <div className={styles.replaySale} data-replay={replay || undefined}
+        style={{ '--replay-delay': `${endDelay}ms` }}>
+        {replay && (
+          <div className={styles.replayPortrait}>
+            <Portrait path={result.photo_path} name={result.name} size="lg" />
+            <span className={styles.stamp} aria-hidden="true">Sold</span>
+          </div>
+        )}
+        <div role="status">
+          <p className={styles.nextName}>{result.name}</p>
+          <span className={replay ? styles.srOnly : styles.stamp}>{result.status === 'sold' ? 'Sold' : 'Unsold'}</span>
+          {result.status === 'sold' && (
+            <p className={styles.replayWinner}>
+              {replay && <i className={styles.replayPaddle} aria-hidden="true" />}
+              <span>{result.team} · {formatMoney(result.price)}</span>
+            </p>
+          )}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export default function LiveLot({ snapshot, formatMoney, showNextPlayer = false, presentation = false, children }) {
   const { current_player: player, next_player: next, last_result: result } = snapshot
   const status = snapshot.auction_status
   const dissolved = status === 'dissolved'
@@ -64,7 +133,7 @@ export default function LiveLot({ snapshot, formatMoney, children }) {
   const intro = clock?.phase === 'intro'
 
   return (
-    <div className={styles.board} data-status={status} data-phase={clock?.phase}>
+    <div className={styles.board} data-status={status} data-phase={clock?.phase} data-presentation={presentation || undefined}>
       <div className={styles.current}>
         <div className={styles.header}>
           <span className={styles.tag}>
@@ -75,42 +144,41 @@ export default function LiveLot({ snapshot, formatMoney, children }) {
         </div>
 
         {player ? (
-          <div className={styles.player} key={player.id}>
-            <AuctionPhoto path={player.photo_path} alt={`Photo of ${player.name}`} className={styles.portrait} size={144} expiresIn={60} />
-            <div className={styles.playerText}>
-              <p className={styles.role}>{roleLine(player)}</p>
-              <p className={styles.name}>{player.name}</p>
-            </div>
-          </div>
+          <>
+            <p className={styles.rotateHint}>Rotate your phone for the landscape view.</p>
+            <PlayerReveal key={player.id} player={player} />
+          </>
         ) : (
           <p className={styles.idle}>
             {dissolved ? 'Auction dissolved by the organiser' : status === 'completed' ? 'Auction complete' : 'Waiting to open the first lot'}
           </p>
         )}
 
-        {intro && <Intro clock={clock} basePrice={snapshot.base_price} formatMoney={formatMoney} />}
-        <Warning clock={clock} />
-        {player && !intro && (
-          <div className={styles.bid} aria-live="polite">
-            {snapshot.highest_bid == null ? (
-              <>
-                <span>{snapshot.base_price != null ? `Base price ${formatMoney(snapshot.base_price)}` : 'Opening'}</span>
-                <strong className={styles.noBid}>No bids yet</strong>
-              </>
-            ) : (
-              <>
-                <span>Highest bid</span>
-                <strong key={snapshot.highest_bid}>{formatMoney(snapshot.highest_bid)}</strong>
-                <em>{snapshot.highest_team}</em>
-              </>
-            )}
-          </div>
-        )}
-        {children && <div className={styles.actions}>{children}</div>}
+        <div className={styles.lotDetails}>
+          {intro && <Intro clock={clock} basePrice={snapshot.base_price} formatMoney={formatMoney} />}
+          <Warning clock={clock} />
+          {player && !intro && (
+            <div className={styles.bid} aria-live="polite">
+              {snapshot.highest_bid == null ? (
+                <>
+                  <span>{snapshot.base_price != null ? `Base price ${formatMoney(snapshot.base_price)}` : 'Opening'}</span>
+                  <strong className={styles.noBid}>No bids yet</strong>
+                </>
+              ) : (
+                <>
+                  <span>Highest bid</span>
+                  <strong key={snapshot.highest_bid}>{formatMoney(snapshot.highest_bid)}</strong>
+                  <em>{snapshot.highest_team}</em>
+                </>
+              )}
+            </div>
+          )}
+          {children && <div className={styles.actions}>{children}</div>}
+        </div>
       </div>
 
-      <div className={styles.side}>
-        <div className={styles.next}>
+      {(showNextPlayer || result) && <div className={styles.side}>
+        {showNextPlayer && <div className={styles.next}>
           <h3>{dissolved ? 'Bidding ended' : 'Up next'}</h3>
           {dissolved ? (
             <p className={styles.meta}>Completed sales are preserved.</p>
@@ -120,16 +188,12 @@ export default function LiveLot({ snapshot, formatMoney, children }) {
               <p className={styles.meta}>{roleLine(next)}</p>
             </>
           ) : <p className={styles.meta}>No more players in the queue.</p>}
-        </div>
+        </div>}
         {result && (
-          <div className={styles.result} data-result={result.status} key={`${result.name}-${result.status}-${result.price}`}>
-            <h3>Last lot</h3>
-            <p className={styles.nextName}>{result.name}</p>
-            <span className={styles.stamp}>{result.status === 'sold' ? 'Sold' : 'Unsold'}</span>
-            {result.status === 'sold' && <p className={styles.meta}>{result.team} · {formatMoney(result.price)}</p>}
-          </div>
+          <LastLot key={`${result.id ?? result.name}-${result.resolved_at ?? result.status}-${result.price}`}
+            result={result} formatMoney={formatMoney} />
         )}
-      </div>
+      </div>}
     </div>
   )
 }

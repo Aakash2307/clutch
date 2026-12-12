@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase.js'
 import AppBar from '../components/AppBar.jsx'
@@ -18,17 +18,18 @@ const statusMessages = {
   paused: 'Bidding is paused.',
 }
 
-function BidLadder({ bids }) {
+function BidLadder({ bids, tvMode }) {
   const top = bids[0]?.amount ?? 1
+  const visibleBids = tvMode ? bids.slice(0, 5) : bids
   return (
     <section className={styles.panel} aria-labelledby="recent-bids-heading">
       <div className={styles.panelHead}>
         <h2 id="recent-bids-heading">Bid ladder</h2>
-        <span>{bids.length} {bids.length === 1 ? 'bid' : 'bids'}</span>
+        <span>{visibleBids.length < bids.length && `${visibleBids.length} of `}{bids.length} {bids.length === 1 ? 'bid' : 'bids'}</span>
       </div>
       {bids.length ? (
         <ol className={styles.ladder}>
-          {bids.map((bid, index) => (
+          {visibleBids.map((bid, index) => (
             <li key={bid.id} data-top={index === 0 || undefined}>
               <span className={styles.ladderBar} style={{ transform: `scaleX(${bid.amount / top})` }} aria-hidden="true" />
               <span className={styles.ladderTeam}>{bid.team}</span>
@@ -46,11 +47,50 @@ export default function PublicAuctionPage() {
   const valid = /^[0-9a-f]{64}$/.test(token)
   const [result, setResult] = useState(null)
   const [request, setRequest] = useState(0)
+  const [tvMode, setTvMode] = useState(false)
+  const screenRef = useRef(null)
+  const enteredFullscreen = useRef(false)
+
+  useEffect(() => {
+    function syncFullscreen() {
+      if (screenRef.current && document.fullscreenElement === screenRef.current) {
+        enteredFullscreen.current = true
+      } else if (enteredFullscreen.current) {
+        enteredFullscreen.current = false
+        setTvMode(false)
+      }
+    }
+
+    function exitOnEscape(event) {
+      if (event.key === 'Escape' && !document.fullscreenElement) setTvMode(false)
+    }
+
+    document.addEventListener('fullscreenchange', syncFullscreen)
+    document.addEventListener('keydown', exitOnEscape)
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFullscreen)
+      document.removeEventListener('keydown', exitOnEscape)
+    }
+  }, [])
+
+  async function toggleTvMode() {
+    if (tvMode) {
+      setTvMode(false)
+      if (document.fullscreenElement === screenRef.current) {
+        await document.exitFullscreen().catch(() => setTvMode(true))
+      }
+      return
+    }
+
+    setTvMode(true)
+    await screenRef.current?.requestFullscreen?.().catch(() => {})
+  }
 
   useEffect(() => {
     if (!valid || !supabase) return
     const controller = new AbortController()
     let timer
+    let watchingLive = false
 
     async function refresh() {
       let delay = 3_000
@@ -61,9 +101,20 @@ export default function PublicAuctionPage() {
         if (error) {
           setResult(previous => ({ token, data: previous?.token === token ? previous.data : null, error: true }))
         } else {
-          setResult({ token, data, error: false })
+          const finalReplay = watchingLive && data?.lot.auction_status === 'completed'
+            && data.lot.last_result?.final_bids?.length > 0
+          setResult({ token, data, error: false, finalReplay })
           if (!data) return
-          if (data.lot.auction_status === 'live') delay = 1_000
+          if (data.lot.auction_status === 'completed') {
+            if (finalReplay) {
+              timer = window.setTimeout(() => setResult({ token, data, error: false }), 3_000)
+            }
+            return
+          }
+          if (data.lot.auction_status === 'live') {
+            watchingLive = true
+            delay = 1_000
+          }
         }
       } catch {
         if (controller.signal.aborted) return
@@ -86,12 +137,17 @@ export default function PublicAuctionPage() {
   const teams = Array.isArray(view?.teams) ? view.teams : null
   const leader = view?.lot.current_player ? view.lot.highest_team : null
 
-  if (status === 'completed') return <Navigate to="results" replace />
+  if (status === 'completed' && !current.finalReplay) return <Navigate to="results" replace />
 
   return (
-    <div className={styles.page}>
+    <div className={styles.page} data-tv={tvMode || undefined} ref={screenRef}>
       <AppBar label="Spectator" wide>
         {status === 'live' && <span className={styles.onAir}><i aria-hidden="true" /> On air</span>}
+        {view && (
+          <button type="button" className={styles.tvButton} onClick={toggleTvMode}>
+            {tvMode ? 'Exit TV mode' : 'Watch in full screen'}
+          </button>
+        )}
       </AppBar>
 
       <main className={styles.content}>
@@ -123,16 +179,16 @@ export default function PublicAuctionPage() {
         {view && (
           <>
             <div className={styles.stage} data-has-bids={Boolean(view.lot.current_player) || undefined}>
-              <LiveLot snapshot={view.lot} formatMoney={rupees.format}>
+              <LiveLot snapshot={view.lot} formatMoney={rupees.format} presentation={tvMode}>
                 {statusMessages[status] && <p className={styles.muted}>{statusMessages[status]}</p>}
               </LiveLot>
-              {view.lot.current_player && <BidLadder bids={view.recent_bids} />}
+              {view.lot.current_player && <BidLadder bids={view.recent_bids} tvMode={tvMode} />}
             </div>
-            {teams && (
+            {!tvMode && teams && (
               <AuctionFloor teams={teams} squadSize={view.max_squad_size} teamPurse={view.team_purse}
                 leader={leader} leadingBid={view.lot.highest_bid} lastResult={view.lot.last_result} formatMoney={rupees.format} />
             )}
-            <UnsoldBoard players={view.unsold} />
+            {!tvMode && <UnsoldBoard players={view.unsold} />}
           </>
         )}
       </main>

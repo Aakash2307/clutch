@@ -1,5 +1,7 @@
 # Email confirmation code
 
+The confirmation screen accepts the complete code by typing, pasting or browser one-time-code autofill. The digit boxes represent one input, so players can paste the entire code at once. Supabase email codes support six to ten digits.
+
 Organisers can confirm a new account by pasting a code into CLUTCH. After password sign-up, CLUTCH fills in the email on the confirmation page. Organisers with an existing unconfirmed account can open **Confirm your email with a code** from the login page, enter their email, and request a fresh code. Successful verification starts a session and opens the dashboard.
 
 ## Supabase setup

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import AppBar from '../components/AppBar.jsx'
 import AuctionFloor, { UnsoldBoard } from '../components/AuctionFloor.jsx'
 import { playerRoles } from '../lib/playerRoles.js'
+import { downloadTeamResult } from '../lib/downloadTeamResult.js'
 import { supabase } from '../lib/supabase.js'
 import styles from './AuctionResultsPage.module.css'
 
@@ -35,6 +36,44 @@ function Highlights({ results, showPrices }) {
         </p>
       )}
     </>
+  )
+}
+
+function TeamCardDownloads({ auctionName, teams }) {
+  const [downloading, setDownloading] = useState(false)
+  const [error, setError] = useState('')
+
+  async function download(team, showPrices) {
+    setDownloading(true)
+    setError('')
+    try {
+      await downloadTeamResult(auctionName, team, showPrices)
+    } catch {
+      setError('Could not download the team card. Please try again.')
+    } finally {
+      setDownloading(false)
+    }
+  }
+
+  return (
+    <section className={styles.downloads} aria-labelledby="team-card-downloads">
+      <h2 id="team-card-downloads">Download team cards</h2>
+      <ul className={styles.downloadList}>
+        {teams.map(team => (
+          <li key={team.id}>
+            <h3>{team.name}</h3>
+            <div className={styles.downloadActions}>
+              <button type="button" disabled={downloading} onClick={() => download(team, true)}
+                aria-label={`Download ${team.name} card with prices`}>With prices</button>
+              <button type="button" disabled={downloading} onClick={() => download(team, false)}
+                aria-label={`Download ${team.name} squad card without prices`}>Squad only</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {downloading && <p role="status">Preparing team card…</p>}
+      {error && <p role="alert">{error}</p>}
+    </section>
   )
 }
 
@@ -93,6 +132,9 @@ export default function AuctionResultsPage({ audience }) {
         {results && (
           <>
             <Highlights results={results} showPrices={!spectator} />
+            {audience === 'organiser' && results.teams.length > 0 && (
+              <TeamCardDownloads key={resource} auctionName={results.auction_name} teams={results.teams} />
+            )}
             <AuctionFloor title={audience === 'captain' ? 'Your table' : 'Final tables'} teams={results.teams}
               squadSize={results.max_squad_size} teamPurse={results.team_purse}
               formatMoney={spectator ? null : rupees.format} />
