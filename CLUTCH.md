@@ -56,11 +56,11 @@ Use the URL printed by Vite. To request port 5174 specifically, stop any existin
 
 ## Feature notes
 
-Keep one Markdown note per feature in [`clutch/feature-notes/`](clutch/feature-notes/) with its behavior, setup, and verification steps.
+Keep one Markdown note per feature in [`features/`](features/) with its behavior, setup, and verification steps.
 
-- [Organiser sign-in](clutch/feature-notes/organiser-sign-in.md)
-- [Organiser sign-up](clutch/feature-notes/organiser-sign-up.md)
-- [Email confirmation code](clutch/feature-notes/email-confirmation-code.md)
+- [Organiser sign-in](features/organiser-sign-in.md)
+- [Organiser sign-up](features/organiser-sign-up.md)
+- [Email confirmation code](features/email-confirmation-code.md)
 
 ## Next plan
 

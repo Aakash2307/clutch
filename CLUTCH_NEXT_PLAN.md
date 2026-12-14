@@ -10,7 +10,7 @@ This plan continues from the current state described in the project README. It i
 - React + Vite app (JavaScript) with React Router, landing page, shared dark theme
 - Supabase Auth: sign-up, email confirmation code, login, logout, session restore
 - Dashboard shell showing the signed-in email, guarded by a client-side session check
-- Feature notes in `clutch/feature-notes/`
+- Feature notes in `features/`
 
 **Not built yet**
 - Any database table, RLS policy or SQL function
@@ -33,7 +33,7 @@ Copy this block into `AGENTS.md` (or paste it at the start of each task).
 7. Business rules (purse, bid validity, sold-once, permissions) are enforced in the **database**, never only in the frontend.
 8. Money is stored as whole integers in rupees. Format for display only.
 9. Handle loading, empty and error states. Validate inputs on the client and again in the database (constraints).
-10. After the task: run `npm run lint` and `npm run build`, add or update a note in `clutch/feature-notes/`, and give manual test steps.
+10. After the task: run `npm run lint` and `npm run build`, add or update a note in `features/`, and give manual test steps.
 11. Commit to Git after each finished task with a clear message.
 
 ---

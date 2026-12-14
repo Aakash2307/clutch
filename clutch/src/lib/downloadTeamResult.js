@@ -50,7 +50,7 @@ export async function downloadTeamResult(auctionName, team, showPrices) {
   if (showPrices) {
     const priced = team.players.filter(player => typeof player.sale_price === 'number')
     const spent = priced.reduce((total, player) => total + player.sale_price, 0)
-    const highest = priced.reduce((top, player) => !top || player.sale_price > top.sale_price ? player : top, null)
+    const highest = priced.reduce((top, player) => player.sale_price > (top?.sale_price ?? 0) ? player : top, null)
     const stats = [
       { title: 'TOTAL SPENT', value: priced.length === team.players.length ? money.format(spent) : 'Unavailable' },
       { title: 'PURSE LEFT', value: team.purse_remaining == null ? 'Unavailable' : money.format(team.purse_remaining) },

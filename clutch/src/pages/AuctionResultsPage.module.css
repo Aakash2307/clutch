@@ -123,6 +123,97 @@
   margin-block: 1.5rem;
 }
 
+.editor {
+  margin-block: 1.5rem;
+  padding: clamp(0.9rem, 3vw, 1.5rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.editor h2 {
+  margin-bottom: 0.65rem;
+}
+
+.editor p {
+  color: var(--color-text-muted);
+}
+
+.editor > p {
+  margin: 0.7rem 0 0;
+}
+
+.editor fieldset {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0 0 1rem;
+  padding: 0.85rem;
+  border: 1px solid var(--color-border);
+}
+
+.editor legend {
+  padding-inline: 0.4rem;
+  font-weight: 700;
+}
+
+.editorRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.7rem;
+}
+
+.editorRow label {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.editorRow input,
+.editorRow select {
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  color-scheme: dark;
+  font: inherit;
+}
+
+.editorActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.editorActions button {
+  margin: 0;
+}
+
+.editorPrimary {
+  min-height: 2.6rem;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.editorPrimary:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.editor .editorError {
+  color: var(--color-danger-text);
+}
+
 .downloads h2 {
   margin: 0 0 0.65rem;
 }

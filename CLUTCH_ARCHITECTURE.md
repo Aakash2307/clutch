@@ -40,7 +40,8 @@ Vite builds a React single-page app into `clutch/dist`. Cloudflare serves that o
 | [clutch/src/lib/](clutch/src/lib/) | Supabase client, cricket roles, and photo upload helper |
 | [clutch/src/styles/](clutch/src/styles/) | Shared design tokens and global styles. Page-specific CSS lives alongside the page components. |
 | [clutch/public/_redirects](clutch/public/_redirects) | Cloudflare Pages fallback to `index.html` for direct URLs and refreshes |
-| [clutch/feature-notes/](clutch/feature-notes/) | Feature behavior, decisions, and manual verification steps |
+| [features/](features/) | Feature behavior, decisions, and manual verification steps |
+| [DATABASE_MAP.md](DATABASE_MAP.md) | Entity relationships, application tables, and access paths |
 | [CLUTCH_NEXT_PLAN.md](CLUTCH_NEXT_PLAN.md) | Original build plan. The shipped auction uses automatic lots and timed settlement. |
 
 ## Entry points and access
@@ -107,7 +108,7 @@ The live screens poll Supabase. Organiser and captain reads can advance an expir
 
 1. Create or select a Supabase project. In its **Connect** panel, get the project URL and publishable key.
 2. For a new database, apply [migrations 0001–0029](supabase/migrations/) in ascending order through the Supabase SQL Editor. Run each file as a complete query. For an existing database, apply only pending migrations. If you have already applied 0027, avoid applying 0025 afterward, as 0025 defines the earlier spectator function.
-3. In Authentication, enable the email provider and allow sign-ups if organisers and captains will self-register. If confirmation is enabled, include `{{ .Token }}` in the **Confirm sign up** template so people can enter the code in CLUTCH. See [email confirmation setup](clutch/feature-notes/email-confirmation-code.md).
+3. In Authentication, enable the email provider and allow sign-ups if organisers and captains will self-register. If confirmation is enabled, include `{{ .Token }}` in the **Confirm sign up** template so people can enter the code in CLUTCH. See [email confirmation setup](features/email-confirmation-code.md).
 4. In **Authentication → URL Configuration**, set the production Site URL to `https://clutch-984.pages.dev` and allow `https://clutch-984.pages.dev/login` for confirmation links. For local email-link testing, also allow the exact local login URL, such as `http://localhost:5174/login`. Supabase's built-in mailer is limited to project-team addresses. Configure custom SMTP for public sign-ups that require email confirmation. [Supabase email delivery](https://supabase.com/docs/guides/auth/auth-smtp)
 5. Next to [package.json](clutch/package.json), copy `.env.example` to `.env.local` and fill in these variables. Rebuild whenever the project URL or key changes.
 

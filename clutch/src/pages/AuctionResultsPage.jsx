@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import AppBar from '../components/AppBar.jsx'
+import CompletedResultsEditor from './CompletedResultsEditor.jsx'
 import AuctionFloor, { UnsoldBoard } from '../components/AuctionFloor.jsx'
 import { playerRoles } from '../lib/playerRoles.js'
 import { downloadTeamResult } from '../lib/downloadTeamResult.js'
@@ -19,7 +20,7 @@ const rupees = new Intl.NumberFormat('en-IN', {
 function Highlights({ results, showPrices }) {
   const signed = results.teams.flatMap(team => team.players.map(player => ({ ...player, team: team.name })))
   const spent = signed.reduce((total, player) => total + (player.sale_price ?? 0), 0)
-  const top = showPrices ? signed.filter(player => player.sale_price != null).sort((a, b) => b.sale_price - a.sale_price)[0] : null
+  const top = showPrices ? signed.filter(player => player.sale_price > 0).sort((a, b) => b.sale_price - a.sale_price)[0] : null
   return (
     <>
       <dl className={styles.stats}>
@@ -133,7 +134,12 @@ export default function AuctionResultsPage({ audience }) {
           <>
             <Highlights results={results} showPrices={!spectator} />
             {audience === 'organiser' && results.teams.length > 0 && (
-              <TeamCardDownloads key={resource} auctionName={results.auction_name} teams={results.teams} />
+              <>
+                <CompletedResultsEditor key={resource} auctionId={resource} results={results}
+                  onSave={data => setResponse(previous => previous?.resource === resource && previous.audience === audience
+                    ? { resource, audience, data, error: null } : previous)} />
+                <TeamCardDownloads key={resource} auctionName={results.auction_name} teams={results.teams} />
+              </>
             )}
             <AuctionFloor title={audience === 'captain' ? 'Your table' : 'Final tables'} teams={results.teams}
               squadSize={results.max_squad_size} teamPurse={results.team_purse}
